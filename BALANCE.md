@@ -136,7 +136,7 @@ Agreed with Drew on 2027-01-01, then retuned by Drew the same day after playing 
 
 **Clicking by hand:** at most 5 clicks/s, so 0.2 s apart. At full speed that is worth 5 Apprentice touches, or 2.5 Forges. Early clicks wait for their turn, so clicking faster is never slower.
 
-**Floor:** 5×5. **Measured time:** Drew's first playthrough took about 8 minutes, before the clicking cap and the retuned prices were the defaults. With them, and no hand-clicking past the first 15 nuggets, he took 3 minutes. That is about as fast as it goes, so a new player should take longer. The first guess was 10 to 15.
+**Floor:** 5×5. **Measured time:** Drew's first playthrough took about 8 minutes, before the clicking cap and the retuned prices were the defaults. With them, and no hand-clicking past the first 15 nuggets, Drew took 3 minutes. That is about as fast as it goes, so a new player should take longer. The first guess was 10 to 15.
 
 ### Tier 2: Iron / Steel *(M2)*
 ### Tier 3: Magic *(M3)*
