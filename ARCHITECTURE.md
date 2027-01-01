@@ -32,9 +32,10 @@ Code lives in `src/<layer>/`. A layer may import only from the layers listed for
 - **Fixed tick.** The sim ticks 20 times per second (`config`). Rendering interpolates between ticks so movement looks smooth.
 - **Whole numbers only.** Item counts are integers. Fractional progress (craft time, helper timers) is kept in ticks or fixed-point values, never in free-floating decimals that drift.
 - **Same input, same result.** A given state plus a list of commands always produces the same result. Tests rely on this.
-- **State is plain data.** The whole game state is a JSON-friendly object: floors, pieces, bank, upgrades, quests, army. Saving means writing it out. Nothing else needs saving.
-- **Floors.** `state.floors` maps a floor id to `{ size, pieces, grid }`. The main floor and every Void Cellar are floors, and the sim steps all of them each tick. There is never an "active layer" swapped in and out of global state.
-- **Commands.** Every player action is a command object (`place`, `pickUp`, `move`, `moveSelection`, `rotate`, `setPort`, `lockRecipe`, `click`, …). The sim validates a command, then applies it or rejects it with a reason. Undo and redo keep the inverse commands. Input devices (mouse now; touch or controller later) only ever produce commands.
+- **State is plain data.** The whole game state is a JSON-friendly object: floors and pieces now; bank, upgrades, quests and army as their milestones arrive. Saving means writing it out. Nothing else needs saving. The undo history isn't saved, so it starts empty after a reload.
+- **Floors.** `state.floors` maps a floor id to `{ name, size, pieces, grid }`. `grid` says which piece covers each tile; it is rebuilt from `pieces` on load, so the two can't disagree. The main floor and every Void Cellar are floors, and the sim steps all of them each tick. There is never an "active layer" swapped in and out of global state.
+- **Commands.** Every player action is a command object (`place`, `pickUp`, `move`, `moveSelection`, `rotate`, `setPort`, `lockRecipe`, `click`, …). The sim validates a command, then applies it or rejects it with a reason. A refused command changes nothing. Undo and redo keep the inverse commands: each command returns the one that reverses it. Input devices (mouse now; touch or controller later) only ever produce commands.
+- **Clock.** `sim/clock.ts` turns real time into whole ticks and owns pause and speed, so neither is part of the saved state. After a long freeze it skips ahead instead of catching up (no offline progress).
 - **Events.** The sim emits events ("itemBanked", "craftDone", "questComplete", "unlock", "jam") on a bus. UI, audio and quests listen. Systems do not call each other directly.
 
 ## 3. Pieces are made of behaviours
@@ -53,7 +54,7 @@ forge: {
 }
 ```
 
-Each behaviour is one file in `sim/behaviours/` with its own tests:
+Each behaviour is one file in `sim/behaviours/` with its own tests. Its settings are typed and checked in `data/behaviours.ts`, and its saved data lives on the piece under `memory.<behaviour>`. M0 has only `footprint` and a temporary `pulse` (a once-a-second blink that proves the sim runs). The full planned set:
 
 | Behaviour | Does |
 |---|---|
@@ -97,15 +98,16 @@ Each behaviour is one file in `sim/behaviours/` with its own tests:
 
 ## 7. Saves
 
-- **Storage.** One localStorage key, holding `{ version, state }`. Saving writes after a short debounce, plus an immediate write when the page is hidden or closed. All storage access is in `core/save.ts`, so a desktop build can swap it.
-- **Development phase.** A version bump offers a fresh start and keeps the old save as a backup key.
-- **"Real" phase.** From a version we declare real, each bump adds a `migrations[n]` function that upgrades a version-n save to n+1. A `sanitize` pass falls back safely if the save is unknown or corrupt.
+- **Storage.** One localStorage key, holding `{ version, state }`. Saving writes at most once every few seconds (config), plus an immediate write when the page is hidden or closed. `core/save.ts` decides how saves are stored, so a desktop build can swap it. `core/files.ts` does file downloads and uploads. These two are the only files in the no-screen layers allowed to touch the browser.
+- **Version bumps.** `SAVE_VERSION` and `migrations` are in `sim/saveFormat.ts`. If `migrations[n]` exists, a version-n save is upgraded to n+1. If it doesn't, the player is offered a fresh start, the old save is copied to a backup key, and nothing is overwritten until they choose.
+- **Development phase:** migrations are optional. **"Real" phase:** from a version we declare real, every bump needs one.
+- **Checking.** `parseGameState` checks every part of a loaded save. A damaged save, or one from a newer version, gets the same fresh-start offer.
 - **Export/import.** A file download and upload, in the dev menu and the settings.
 - **Test layouts.** These are in `data/layouts/*.json` and are always migrated when the format changes, because tests load them.
 
 ## 8. Dev tools
 
-- **Dev menu** (`dev/`).
+- **Dev menu** (`dev/`). Built so far (M0): the settings list, time controls, tweak export/import, save export/import and adding a Void Cellar. The rest of this list arrives with the systems it needs. It is in the public build too while the game is in development.
   - Toggled with the backtick key or a DEV button.
   - Builds itself from every `defineConfig` section: sliders, number boxes, checkboxes, colours. Changed values are highlighted, with a reset for each.
   - Time controls: pause, single tick, ×N speed, fast-forward N minutes headless.
@@ -131,7 +133,8 @@ Each behaviour is one file in `sim/behaviours/` with its own tests:
 - **Calculator tests** check the calculator's predictions against a headless sim run of the same layout.
 - **Smoke test** (Playwright, like Swimply's `scripts/smoke.mjs`): boots the game, plays through test layouts and the tutorial start via a `window.voyd` debug handle and dev menu buttons, and fails on any page error or `console.error`.
 - **`npm run check`** runs the layer check, typecheck and sim tests. A **pre-commit hook** runs it automatically.
-- **`npm run smoke`** runs the smoke test before merges and for risky changes.
+- **`npm run smoke`** builds the game and runs the smoke test on that build, before merges and for risky changes.
+- **GitHub runs both** on every pull request (`.github/workflows/ci.yml`). On `main` it then puts the build live on GitHub Pages.
 
 ## 10. Planned folder layout
 

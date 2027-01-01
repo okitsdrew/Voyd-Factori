@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks a commit whose layers, types or tests are broken. Never bypass it: fix the failure.
+npm run check

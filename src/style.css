@@ -1,0 +1,78 @@
+:root {
+  color-scheme: dark;
+  --bg: #0c080b;
+  --panel: #1a1217;
+  --raised: #261a20;
+  --line: #4a3540;
+  --text: #eadfc9;
+  --dim: #a8978f;
+  --gold: #d4a95a;
+  --warn: #ef8272;
+  --display: Cinzel, Georgia, 'Times New Roman', serif;
+  --body: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  display: flex;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 var(--body);
+}
+#floor { flex: 1; min-width: 0; overflow: hidden; }
+#floor canvas { display: block; }
+#side {
+  flex: none;
+  width: 280px;
+  padding: 16px;
+  overflow-y: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+h1, h2 { margin: 0; color: var(--gold); font-family: var(--display); font-weight: 600; }
+h1 { font-size: 24px; }
+h2 { margin: 20px 0 8px; font-size: 16px; }
+button, input { font: inherit; color: inherit; }
+button {
+  padding: 6px 12px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--gold); }
+button[aria-pressed='true'] { border-color: var(--gold); color: var(--gold); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { color: var(--dim); font-size: 14px; }
+.message { min-height: 1.4em; margin: 12px 0 0; color: var(--warn); }
+kbd { color: var(--text); font: inherit; font-weight: 600; }
+
+#dev-toggle { position: fixed; bottom: 12px; left: 12px; font-size: 14px; }
+#dev-menu {
+  flex: none;
+  width: 340px;
+  padding: 16px;
+  overflow-y: auto;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  font-size: 14px;
+}
+#dev-menu input[type='number'] {
+  width: 72px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+#dev-menu input { accent-color: var(--gold); }
+.setting { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 8px; align-items: center; padding: 6px 0; }
+.setting input[type='range'] { grid-column: 1 / -1; width: 100%; }
+.setting.changed label { color: var(--gold); }
+.setting .reset { padding: 2px 8px; visibility: hidden; }
+.setting.changed .reset { visibility: visible; }
+
+dialog { max-width: 440px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 24px; }
+dialog::backdrop { background: rgb(0 0 0 / 65%); }

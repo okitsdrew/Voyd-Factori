@@ -2,7 +2,7 @@
 
 The design contract for the rebuild. If code and this file disagree, one of them is wrong: fix it or log a decision.
 
-- **The original:** a single 6,000-line HTML artifact (`original/voyd-factori-v1792547288-7233.html`, moved to `reference/` in M0). Read it for ideas. **Never copy code from it.**
+- **The original:** a single 6,000-line HTML artifact (`reference/voyd-factori-v1792547288-7233.html`). Read it for ideas. **Never copy code from it.**
 - **What we keep:** the idea, the gameplay, the general progression, the name, the medieval-magic theme and the humour ("we were actually the good guys :(", "got it tysvm").
 - **What changes freely:** item and machine names, flavour text, every number.
 
@@ -201,6 +201,7 @@ Ideas for later. Not in scope until moved into a milestone.
 
 Newest first. One line per decision: date, what, why.
 
+- **2027-01-01:** M0 ships a Test Block and a Test Slab instead of real machines *(Claude's choice)*. Why: the copper tier is designed in M1, and placing, undo and saving needed something to work on. M1 removes them.
 - **2027-01-01:** Repo `okitsdrew/Voyd-Factori` is public. Why: free GitHub Pages only works for public repos, and the original game was already public.
 - **2027-01-01:** Rebuild from scratch in TS + Vite + Phaser 3 with a pure sim. Why: the artifact mixed logic and drawing in one file and became impossible to change safely.
 - **2027-01-01:** Sink-only storage; Forge n Store removed. Why: uncollected and auto-collected resources were confusing.

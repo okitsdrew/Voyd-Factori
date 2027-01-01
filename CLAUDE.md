@@ -51,6 +51,7 @@ During development, a save-version bump offers a fresh start with the old save b
 
 ## Status
 
-- **Current milestone:** M0 (setup). Not started.
+- **Current milestone:** M0 (setup). Built, waiting for Drew to play it. Next is M1 (copper tier).
 - **Repo:** [okitsdrew/Voyd-Factori](https://github.com/okitsdrew/Voyd-Factori). **Public on purpose:** GitHub Pages needs a public repo on a free account. Never commit secrets.
-- **The original artifact** is at `original/voyd-factori-v1792547288-7233.html`. Move it to `reference/` in M0.
+- **The original artifact** is at `reference/voyd-factori-v1792547288-7233.html`.
+- **Commands:** `npm run dev` (play), `npm run check` (layers, types, tests), `npm run smoke` (build and play it in a real browser). `npm install` also turns on the pre-commit hook.
