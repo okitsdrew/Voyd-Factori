@@ -1,11 +1,14 @@
-import { pieces } from '../data/pieces';
-import type { GameState } from '../sim/state';
-import { el } from './dom';
+import type { Simulation } from '../sim/Simulation';
+import { BankPanel } from './BankPanel';
+import { el, setText } from './dom';
+import { Inspector, type InspectorHost } from './Inspector';
+import { QuestCard } from './QuestCard';
+import { Workshop } from './Workshop';
 
-export interface SidePanelHost {
-  state(): GameState;
+export interface SidePanelHost extends InspectorHost {
+  sim: Simulation;
   floorId(): string;
-  selectedKind(): string;
+  selectedKind(): string | null;
   paused(): boolean;
   showFloor(id: string): void;
   selectKind(kind: string): void;
@@ -14,25 +17,37 @@ export interface SidePanelHost {
   togglePause(): void;
 }
 
-/** The column beside the floor. M1 adds the bank, Workshop, quest and Inspector here. */
+const KEYS = [
+  ['Drag', 'move a piece, or swap two'],
+  ['Right-click', 'pick up'],
+  ['R', 'turn'],
+  ['Q', 'copy the piece under the mouse'],
+  ['B', 'draw belts'],
+  ['Esc', 'put the tool away'],
+  ['Space', 'pause'],
+] as const;
+
+/** The column beside the floor: quest, bank, Inspector and Workshop. */
 export class SidePanel {
   private readonly floors = el('div', { className: 'row' });
-  private readonly kinds = el('div', { className: 'row' });
   private readonly pause: HTMLButtonElement;
-  private readonly message = el('p', { className: 'message', role: 'status' });
+  private readonly quest: QuestCard;
+  private readonly bank: BankPanel;
+  private readonly inspector: Inspector;
+  private readonly workshop: Workshop;
+  private floorsShown = '';
 
   constructor(
     parent: HTMLElement,
     private readonly host: SidePanelHost,
   ) {
-    this.pause = el('button', { onclick: () => host.togglePause() });
+    this.pause = el('button', { title: 'Space', onclick: () => host.togglePause() });
+    this.quest = new QuestCard(host.sim);
+    this.bank = new BankPanel(host.sim);
+    this.inspector = new Inspector(host);
+    this.workshop = new Workshop(host.sim, () => host.selectedKind(), (kind) => host.selectKind(kind));
     parent.append(
       el('h1', { textContent: 'Voyd Factori' }),
-      el('h2', { textContent: 'Floors' }),
-      this.floors,
-      el('h2', { textContent: 'Build' }),
-      this.kinds,
-      el('p', { className: 'hint' }, 'Left-click places a piece. Right-click picks it up.'),
       el(
         'div',
         { className: 'row' },
@@ -40,30 +55,46 @@ export class SidePanel {
         el('button', { textContent: 'Redo', title: 'Ctrl+Y', onclick: () => host.redo() }),
         this.pause,
       ),
-      this.message,
+      this.floors,
+      this.quest.root,
+      this.bank.root,
+      this.workshop.root,
+      el(
+        'details',
+        {},
+        el('summary', { textContent: 'Controls' }),
+        ...KEYS.map(([key, does]) => el('p', { className: 'hint' }, el('kbd', { textContent: key }), ` ${does}`)),
+        el('p', { className: 'hint', textContent: 'Click a port (the small triangles), then a side, to move it. Double-click a port to switch it off.' }),
+      ),
+      // Last, so opening it never pushes the Workshop away from the mouse.
+      this.inspector.root,
     );
     this.refresh();
   }
 
-  /** Call after anything shown here changes. */
+  /** What the number keys pick, in order. */
+  workshopKinds(): string[] {
+    return this.workshop.available();
+  }
+
+  /** Cheap enough to call many times a second. */
   refresh(): void {
     const { host } = this;
+    setText(this.pause, host.paused() ? 'Resume' : 'Pause');
+    this.quest.refresh();
+    this.bank.refresh();
+    this.inspector.refresh();
+    this.workshop.refresh();
+
+    const floors = Object.entries(host.sim.state.floors);
+    const now = JSON.stringify([host.floorId(), floors.map(([id, { name }]) => [id, name])]);
+    if (now === this.floorsShown) return;
+    this.floorsShown = now;
+    this.floors.hidden = floors.length < 2;
     this.floors.replaceChildren(
-      ...Object.entries(host.state().floors).map(([id, { name }]) => toggle(name, id === host.floorId(), () => host.showFloor(id))),
+      ...floors.map(([id, { name }]) =>
+        el('button', { textContent: name, ariaPressed: String(id === host.floorId()), onclick: () => host.showFloor(id) }),
+      ),
     );
-    this.kinds.replaceChildren(
-      ...pieces.all().map(([id, { name }]) => toggle(name, id === host.selectedKind(), () => host.selectKind(id))),
-    );
-    this.pause.textContent = host.paused() ? 'Resume' : 'Pause';
-    this.pause.title = 'Space';
   }
-
-  /** Tells the player why something didn't happen, or clears the message. */
-  say(text: string | null): void {
-    this.message.textContent = text ?? '';
-  }
-}
-
-function toggle(label: string, on: boolean, onclick: () => void): HTMLButtonElement {
-  return el('button', { textContent: label, ariaPressed: String(on), onclick });
 }

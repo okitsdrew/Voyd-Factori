@@ -1,14 +1,18 @@
 import type { Migration } from '../core/save';
+import { isCounts, type Counts } from '../core/counts';
 import type { Rotation } from '../core/grid';
+import { items } from '../data/items';
 import { pieces } from '../data/pieces';
 import { behavioursOf } from './behaviours';
 import { putDown, whyItDoesNotFit } from './behaviours/footprint';
+import { QUEST_DEFS } from '../data/quests';
+import type { QuestMemory } from './quests';
 import { createFloor, MAIN_FLOOR, type Floor, type GameState, type Piece } from './state';
 
 export const SAVE_KEY = 'voyd-factori.save';
 
 /** Raise this whenever the shape of GameState changes. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** `migrations[n]` upgrades a version-n save to n+1. Without one, players are offered a fresh start. */
 export const migrations: Record<number, Migration> = {};
@@ -24,7 +28,35 @@ export function parseGameState(raw: unknown): GameState {
   if (new Set(ids).size !== ids.length) throw damaged('the piece ids');
   const nextPieceNumber = whole(state.nextPieceNumber, 'the piece counter');
   if (ids.some((id) => Number(id.slice(1)) >= nextPieceNumber)) throw damaged('the piece counter');
-  return { tick: whole(state.tick, 'the clock'), nextPieceNumber, floors };
+  return {
+    tick: whole(state.tick, 'the clock'),
+    nextPieceNumber,
+    floors,
+    bank: counts(state.bank, items, 'the bank'),
+    delivered: counts(state.delivered, items, 'the delivery totals'),
+    stock: counts(state.stock, pieces, 'the spare pieces'),
+    bought: counts(state.bought, pieces, 'the price list'),
+    unlocked: parseUnlocked(state.unlocked),
+    quest: parseQuest(state.quest),
+  };
+}
+
+function parseUnlocked(raw: unknown): string[] {
+  if (!Array.isArray(raw) || !raw.every((id) => typeof id === 'string' && pieces.has(id))) throw damaged('the unlocked pieces');
+  return [...raw];
+}
+
+function parseQuest(raw: unknown): QuestMemory {
+  const what = 'the quest';
+  const data = record(raw, what);
+  const done = whole(data.done, what);
+  if (done > QUEST_DEFS.length) throw damaged(what);
+  return { done, seen: whole(data.seen, what), cushion: whole(data.cushion, what), held: whole(data.held, what) };
+}
+
+function counts(value: unknown, known: { has(id: string): boolean }, what: string): Counts {
+  if (!isCounts(value, (id) => known.has(id))) throw damaged(what);
+  return { ...value };
 }
 
 function parseFloor(raw: unknown): Floor {

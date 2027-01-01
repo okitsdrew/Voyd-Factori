@@ -97,7 +97,43 @@ eat rate × interval from the stockpile
 
 One section per tier, filled in when that tier is designed: items, recipes (with rates), pieces and prices, upgrades, quests, time budget and calculator snapshots.
 
-### Tier 1: Copper *(M1, to be designed)*
+### Tier 1: Copper
+
+Agreed with Drew on 2027-01-01. The live values are in `config/copper.ts` and `config/belts.ts`, so the dev menu can change them.
+
+**Speeds**
+
+| Thing | Value | Per second |
+|---|---|---|
+| Copper Gate | 1 nugget per click | depends on clicks |
+| Apprentice | 1 click per second on **every** gate touching its sides | 1 nugget/s per touching side |
+| Forge | 5 nuggets → 1 ingot in 2 s | eats 2.5 nuggets/s, makes 0.5 ingots/s |
+| Belt | 2 tiles/s × 4 slots × stacks of 1 | carries 8 items/s, enough for 3 Forges |
+
+**Calculator snapshot for 1 ingot/s:** 2 Forges, 5 nuggets/s, so 5 touching sides. One belt is 63% full with the nuggets.
+
+**What that means on the floor.** 5 touches is the perfect split, half of them to each Forge. Without a Belt Splitter you can't split one gate's nuggets between two Forges, and each Forge needs 2.5/s of its own. So a real factory needs two groups with 3 or more touches each. 3 gates and 3 Apprentices in a 2×3 checkerboard touch on 7 sides (3 + 2 + 2), which does it. That is the `copperGoal` test layout. 3 gates and 2 Apprentices (5 touches) reach 0.9/s, unless you click a gate now and then.
+
+**Prices** (each copy costs 1.5 times the last)
+
+| Piece | First one you buy | Then |
+|---|---|---|
+| Apprentice | 15 nuggets | 15 ingots, 23, 34… |
+| Forge | 30 nuggets | 30 ingots, 45, 68… |
+| Copper Gate (one is given) | 15 ingots | 23, 34… |
+| Vault (one is given) | 10 ingots | 15, 23… |
+| Belt | free | free |
+
+**Time between purchases:** about 25 to 75 s with no hand-clicking, going by the income at each step. Reaching 3 gates, 3 Apprentices and 2 Forges takes about 4 minutes of saving up, plus building time. *These are estimates. Replace them with measured times after Drew's playtest.*
+
+**Buffers** *(Claude's choice)*: a gate holds 5 nuggets. A Forge holds 2 ingots' worth of nuggets and 5 finished ingots. Small, so a change to the factory shows its effect quickly.
+
+**Quests:** deliver 3 nuggets → deliver 15 nuggets (Apprentice) → place an Apprentice (Forge) → deliver 5 ingots (Copper Gate, Vault) → keep 1 ingot/s going for 60 s (ends the tier).
+
+**How "keep it up" is measured:** each delivered ingot buys 1 second and every second spends one. At most 3 seconds can be saved up, so flushing a full belt doesn't count as a steady factory. If the time runs out, the 60 seconds start again.
+
+**Floor:** 5×5. **Time budget:** 10 to 15 minutes, a guess until it's playtested.
+
 ### Tier 2: Iron / Steel *(M2)*
 ### Tier 3: Magic *(M3)*
 ### Tier 4: Gear *(M4)*

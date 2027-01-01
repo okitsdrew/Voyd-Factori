@@ -13,6 +13,7 @@ import { simConfig } from '../config/sim';
 import { downloadText, pickTextFile } from '../core/files';
 import type { Clock } from '../sim/clock';
 import type { Simulation } from '../sim/Simulation';
+import { CalcPanel } from './CalcPanel';
 
 const SPEEDS = [1, 2, 5, 10];
 const FAST_FORWARD_MINUTES = [1, 10, 60];
@@ -64,6 +65,7 @@ export class DevMenu {
       this.addButton('Time', `Skip ${minutes} min`, setTime(() => sim.run(minutes * 60 * simConfig.ticksPerSecond)));
     }
 
+    this.addPanel('Rate calculator', new CalcPanel().root);
     this.addButton('Tweaks', 'Export', () => downloadText('voyd-tweaks.json', JSON.stringify(exportTweaks(), null, 2)));
     this.addButton('Tweaks', 'Import', () => pickTextFile((text) => this.loadTweaks(text)));
     this.addButton('Tweaks', 'Reset all', () => resetAllConfig());
@@ -76,6 +78,11 @@ export class DevMenu {
     // Phaser only re-measures the floor when the window says it was resized.
     window.dispatchEvent(new Event('resize'));
     if (!this.root.hidden) this.reportTime();
+  }
+
+  /** Lets a system add something bigger than a button, above the settings. */
+  addPanel(group: string, panel: HTMLElement): void {
+    this.group(this.actions, group).append(panel);
   }
 
   /** Lets any system or scene add its own button. Groups appear in the order they're first used. */

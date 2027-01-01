@@ -47,11 +47,11 @@ Drew has asked Claude to handle git and the local console. Drew often forgets to
 
 ## Saves
 
-During development, a save-version bump offers a fresh start with the old save backed up. Once Drew calls a version "real", every save-shape change needs a migration. Test layouts in `data/layouts/` are always kept migrated.
+During development, a save-version bump offers a fresh start with the old save backed up. Once Drew calls a version "real", every save-shape change needs a migration. Test layouts in `data/layouts.ts` are lists of pieces, not saves, so they need none.
 
 ## Status
 
-- **Current milestone:** M0 (setup). Built, waiting for Drew to play it. Next is M1 (copper tier).
+- **Current milestone:** M1 (copper tier). Built, waiting for Drew to play it. M0 (setup) is merged and live. Next is the art milestone, then M2 (iron/steel).
 - **Repo:** [okitsdrew/Voyd-Factori](https://github.com/okitsdrew/Voyd-Factori). **Public on purpose:** GitHub Pages needs a public repo on a free account. Never commit secrets.
 - **The original artifact** is at `reference/voyd-factori-v1792547288-7233.html`.
 - **Commands:** `npm run dev` (play), `npm run check` (layers, types, tests), `npm run smoke` (build and play it in a real browser). `npm install` also turns on the pre-commit hook.

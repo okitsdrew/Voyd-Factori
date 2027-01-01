@@ -1,13 +1,19 @@
 import { expect, test } from 'vitest';
 import { parseGameState } from './saveFormat';
 import { Simulation } from './Simulation';
+import { place, play, sandbox } from './testHelpers';
 
 function playedGame() {
-  const sim = new Simulation();
-  sim.execute({ type: 'addFloor', id: 'cellar1', name: 'Cellar', size: { w: 4, h: 4 } });
-  sim.execute({ type: 'place', floor: 'main', kind: 'testBlock', x: 2, y: 3, rotation: 0 });
-  sim.execute({ type: 'place', floor: 'cellar1', kind: 'testSlab', x: 0, y: 0, rotation: 1 });
-  sim.run(47);
+  const sim = play(
+    sandbox(),
+    { type: 'addFloor', id: 'cellar1', name: 'Cellar', size: { w: 4, h: 4 } },
+    place('forge', 2, 3),
+    place('belt', 1, 3, 1),
+    place('copperGate', 0, 3),
+    place('apprentice', 0, 2),
+    place('vault', 0, 0, 1, 'cellar1'),
+  );
+  sim.run(247);
   return sim.state;
 }
 
@@ -27,6 +33,9 @@ test.each<[string, (state: any) => void]>([
   ['a piece off the edge', (s) => (s.floors.main.pieces.p1.x = 50)],
   ['a fractional clock', (s) => (s.tick = 1.5)],
   ['missing piece contents', (s) => (s.floors.main.pieces.p1.memory = {})],
+  ['an unknown item in the bank', (s) => (s.bank.cheese = 3)],
+  ['less than nothing in the bank', (s) => (s.bank.nugget = -3)],
+  ['a quest that does not exist', (s) => (s.quest.done = 99)],
   ['a counter that would reuse ids', (s) => (s.nextPieceNumber = 1)],
 ])('refuses a save with %s', (_name, breakIt) => {
   const raw = JSON.parse(JSON.stringify(playedGame()));

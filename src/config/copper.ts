@@ -1,0 +1,43 @@
+import { defineConfig } from './registry';
+
+/** Every number of the copper tier. BALANCE.md (Tier 1) explains where they come from. */
+export const copperConfig = defineConfig(
+  'copper',
+  'Copper tier',
+  {
+    nuggetsPerClick: 1,
+    gateBuffer: 5,
+    apprenticeClicksPerSecond: 1,
+    nuggetsPerIngot: 5,
+    smeltSeconds: 2,
+    forgeInputCrafts: 2,
+    forgeOutputBuffer: 5,
+    firstApprenticeNuggets: 15,
+    apprenticeIngots: 15,
+    firstForgeNuggets: 30,
+    forgeIngots: 30,
+    gateIngots: 15,
+    vaultIngots: 10,
+    priceGrowth: 1.5,
+    goalIngotsPerSecond: 1,
+    goalSeconds: 60,
+  },
+  {
+    nuggetsPerClick: { label: 'Nuggets per click', min: 1, max: 20, step: 1 },
+    gateBuffer: { label: 'Nuggets a gate holds', min: 1, max: 100, step: 1 },
+    apprenticeClicksPerSecond: { label: 'Apprentice clicks per second', min: 0.1, max: 10, step: 0.1 },
+    nuggetsPerIngot: { label: 'Nuggets per ingot', min: 1, max: 50, step: 1 },
+    smeltSeconds: { label: 'Seconds per ingot', min: 0.1, max: 30, step: 0.1 },
+    forgeInputCrafts: { label: 'Ingots worth of nuggets a Forge holds', min: 1, max: 10, step: 1 },
+    forgeOutputBuffer: { label: 'Finished ingots a Forge holds', min: 1, max: 100, step: 1 },
+    firstApprenticeNuggets: { label: 'First Apprentice price (nuggets)', min: 1, max: 500, step: 1 },
+    apprenticeIngots: { label: 'Second Apprentice price (ingots)', min: 1, max: 500, step: 1 },
+    firstForgeNuggets: { label: 'First Forge price (nuggets)', min: 1, max: 500, step: 1 },
+    forgeIngots: { label: 'Second Forge price (ingots)', min: 1, max: 500, step: 1 },
+    gateIngots: { label: 'First bought Copper Gate price (ingots)', min: 1, max: 500, step: 1 },
+    vaultIngots: { label: 'First bought Vault price (ingots)', min: 1, max: 500, step: 1 },
+    priceGrowth: { label: 'Each copy costs this many times the last', min: 1, max: 3, step: 0.05 },
+    goalIngotsPerSecond: { label: 'Final quest: ingots per second', min: 0.1, max: 10, step: 0.1 },
+    goalSeconds: { label: 'Final quest: seconds to keep it up', min: 1, max: 600, step: 1 },
+  },
+);

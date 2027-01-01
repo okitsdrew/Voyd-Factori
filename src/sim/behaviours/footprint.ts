@@ -1,4 +1,4 @@
-import { cellIndex, inBounds, rotatedSize, type Point, type Rotation, type Size } from '../../core/grid';
+import { cellIndex, DIRECTIONS, inBounds, rotatedSize, stepFrom, type Point, type Rotation, type Size } from '../../core/grid';
 import { pieces } from '../../data/pieces';
 import type { Floor, Piece } from '../state';
 
@@ -41,4 +41,17 @@ export function putDown(floor: Floor, piece: Piece): void {
 export function lift(floor: Floor, piece: Piece): void {
   delete floor.pieces[piece.id];
   for (const { x, y } of coveredTiles(piece)) floor.grid[cellIndex(floor.size, x, y)] = null;
+}
+
+/** The pieces sharing a side with this one, each listed once. */
+export function neighboursOf(floor: Floor, piece: Piece): Piece[] {
+  const found = new Set<Piece>();
+  for (const tile of coveredTiles(piece)) {
+    for (const direction of DIRECTIONS) {
+      const { x, y } = stepFrom(tile, direction);
+      const other = pieceAt(floor, x, y);
+      if (other && other.id !== piece.id) found.add(other);
+    }
+  }
+  return [...found];
 }

@@ -3,15 +3,31 @@ import { EventBus } from '../core/events';
 import { behavioursOf } from './behaviours';
 import { applyCommand, type Command } from './commands';
 import type { SimEvents } from './events';
+import { runFlow } from './flow';
+import { runQuests } from './quests';
+import { Rates } from './rates';
 import { newGame, type GameState } from './state';
 
 /** The running game: its state, the way to change it, and the steady tick. Needs no screen. */
 export class Simulation {
   readonly events = new EventBus<SimEvents>();
+  /** Live "per second" numbers. Keys: an item id for what's banked, `pieceId:itemId` for what a machine handles, a piece id for a belt's total. */
+  readonly rates = new Rates();
   private undoList: Command[] = [];
   private redoList: Command[] = [];
 
-  constructor(private current: GameState = newGame()) {}
+  constructor(private current: GameState = newGame()) {
+    this.rates.clear(current.tick);
+    const note = (key: string, count: number) => this.rates.add(key, count, this.current.tick);
+    this.events.on('produced', ({ piece, items }) => {
+      for (const [item, count] of Object.entries(items)) note(`${piece}:${item}`, count);
+    });
+    this.events.on('beltMoved', ({ piece, count }) => note(piece, count));
+    this.events.on('banked', ({ item, piece, count }) => {
+      note(item, count);
+      note(`${piece}:${item}`, count);
+    });
+  }
 
   /** Read it freely. Change it only through `execute`. */
   get state(): GameState {
@@ -23,6 +39,7 @@ export class Simulation {
     this.current = state;
     this.undoList = [];
     this.redoList = [];
+    this.rates.clear(state.tick);
     this.events.emit('stateReplaced', {});
   }
 
@@ -51,14 +68,17 @@ export class Simulation {
   }
 
   private tick(): void {
-    this.current.tick += 1;
-    for (const [floorId, floor] of Object.entries(this.current.floors)) {
+    const state = this.current;
+    state.tick += 1;
+    for (const floor of Object.values(state.floors)) {
       for (const piece of Object.values(floor.pieces)) {
         for (const { name, behaviour, settings } of behavioursOf(piece.kind)) {
-          behaviour.tick?.({ floorId, piece, settings, memory: piece.memory[name], events: this.events });
+          behaviour.tick?.({ state, floor, piece, settings, memory: piece.memory[name], events: this.events });
         }
       }
     }
+    runFlow(state, this.events);
+    runQuests(state, this.events);
   }
 
   private stepHistory(from: Command[], to: Command[], emptyReason: string): string | null {
@@ -71,10 +91,15 @@ export class Simulation {
   }
 
   private apply(command: Command) {
-    const result = applyCommand(this.current, command);
+    const result = applyCommand(this.current, command, this.events);
     if (result.ok) {
-      const [name, payload] = result.event;
-      this.events.emit(name, payload as never);
+      // A group repeats the same news for every part, and listeners only need it once.
+      const seen = new Set<string>();
+      for (const [name, payload] of result.events) {
+        const key = JSON.stringify([name, payload]);
+        if (!seen.has(key)) this.events.emit(name, payload as never);
+        seen.add(key);
+      }
     }
     return result;
   }

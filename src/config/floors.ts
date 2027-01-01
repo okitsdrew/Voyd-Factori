@@ -4,7 +4,7 @@ import { defineConfig } from './registry';
 export const floorConfig = defineConfig(
   'floors',
   'Floors',
-  { mainWidth: 8, mainHeight: 8, cellarWidth: 5, cellarHeight: 5 },
+  { mainWidth: 5, mainHeight: 5, cellarWidth: 5, cellarHeight: 5 },
   {
     mainWidth: { label: 'Main floor width (new games)', min: 1, max: 40, step: 1 },
     mainHeight: { label: 'Main floor height (new games)', min: 1, max: 40, step: 1 },
