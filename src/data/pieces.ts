@@ -32,7 +32,7 @@ const whole = Math.round;
 export const PIECE_DEFS: Record<string, PieceDef> = {
   belt: {
     name: 'Belt',
-    description: 'Carries items. Free! Drag to draw a line of them.',
+    description: '(B) to enter belt mode. Click and drag to draw conveyor belts.',
     footprint: [1, 1],
     placeholderColor: '#35262e',
     startRotation: 1,
@@ -40,7 +40,7 @@ export const PIECE_DEFS: Record<string, PieceDef> = {
   },
   apprentice: {
     name: 'Apprentice',
-    description: 'Clicks every gate touching its sides for you. Grows extra arms if necessary.',
+    description: 'Clicks Gates for you. Can lend as many hands as you need!',
     footprint: [1, 1],
     placeholderColor: '#8f6fc4',
     get price() {
@@ -55,7 +55,7 @@ export const PIECE_DEFS: Record<string, PieceDef> = {
   },
   forge: {
     name: 'Forge',
-    description: 'Smelts nuggets into ingots and sends them out the other side.',
+    description: 'Smelts nuggets into ingots.',
     footprint: [1, 1],
     placeholderColor: '#7d5a50',
     get price() {

@@ -192,6 +192,8 @@ Everything placed on a floor is a **piece**. Pieces are made of behaviours (see 
 
 Ideas for later. Not in scope until moved into a milestone.
 
+- Workshop split into tabs, like Swimply's menu (Drew). Suggested for the start of M2, when there are enough pieces to fill them.
+- Newly unlocked things are highlighted with a red "!" until the mouse passes over them, like Swimply (Drew). Suggested for the start of M2.
 - Longer belt bridges/tunnels (a pair of tiles that skips several).
 - Blueprint library (named saved layouts).
 - Touch and full controller support (the input layer is ready for it).
@@ -204,6 +206,7 @@ Ideas for later. Not in scope until moved into a milestone.
 
 Newest first. One line per decision: date, what, why.
 
+- **2027-01-01:** Copper is a quick intro, so the last quest stays at 1 ingot/s. Pacing targets are a loose baseline, never a minimum. Why: Drew doesn't want to waste the player's time.
 - **2027-01-01:** Drew's first tuning pass: 4 nuggets per ingot instead of 5, and Apprentices, Forges and Copper Gates start at 5 ingots. New floor, belt and port colours. Replaces those copper numbers below.
 - **2027-01-01:** Hand-clicking is capped at 5 clicks per second. Why: Drew asked for it after the first playtest.
 - **2027-01-01:** Copper tier numbers agreed (see `BALANCE.md` Tier 1): belts 8 items/s, Apprentices 1 click/s per touching gate, Forges 5 nuggets → 1 ingot in 2 s, prices ×1.5 per copy, 5×5 floor. Why: they divide evenly, and a small floor makes space the puzzle from the start.

@@ -15,9 +15,9 @@ The production math. Numbers here are the source of truth for `data/` and `confi
 - **Belt throughput** = slots per tile × tiles per second × maximum stack size.
 
 **Example:**
-- A forge smelting 5 nuggets into 1 ingot in 2 s makes 0.5 ingots/s and eats 2.5 nuggets/s.
+- A forge smelting 4 nuggets into 1 ingot in 2 s makes 0.5 ingots/s and eats 2 nuggets/s.
 - A belt moving 2 tiles/s with 4 slots per tile and stacks of 1 carries 8 items/s.
-- That one belt could feed about 3 of those forges.
+- That one belt could feed 4 of those forges.
 
 ## 2. The rate calculator
 
@@ -62,7 +62,7 @@ Plain words: players who grind can make up for a weaker factory, but an active p
 - **Theme:** *built* things cost resources (Forge: ingots). *Hired* or *magical* things cost gold (Mage, Void Cellar).
 - **Belts are free.** Moving or re-placing owned pieces is free.
 
-**Tuning rule:** the time to afford the next useful purchase should stay roughly constant within a tier (about 30–90 s early on), measured with dev-menu fast-forward.
+**Loose baseline, not a minimum** (Drew): never slow the player down just to reach it. The time to afford the next useful purchase should stay roughly constant within a tier (about 30–90 s early on), measured with dev-menu fast-forward.
 
 ## 6. Army power (thermostat)
 
@@ -83,6 +83,8 @@ eat rate × interval from the stockpile
 - **Test:** a burst of 50 items into a steady 1/s line must not move power by more than a small, configured amount.
 
 ## 7. Pacing targets
+
+A loose baseline for first drafts. A skilled player may go much faster, and that's fine: never waste the player's time to reach a minimum.
 
 | Target | Time |
 |---|---|
@@ -124,7 +126,7 @@ Agreed with Drew on 2027-01-01, then retuned by Drew the same day after playing 
 | Vault (one is given) | 10 ingots | 15, 23… |
 | Belt | free | free |
 
-**Time between purchases:** after the first Forge, about 8 to 20 s with no hand-clicking. 2 gates, 2 Apprentices and 2 Forges cost 15 ingots, about 40 s of saving. That is faster than the 30 to 90 s target in §5. *Estimated from the income at each step.*
+**Time between purchases:** after the first Forge, about 8 to 20 s with no hand-clicking. 2 gates, 2 Apprentices and 2 Forges cost 15 ingots, about 40 s of saving. That is faster than the §5 baseline, on purpose: copper is a quick intro. *Estimated from the income at each step.*
 
 **Buffers** *(Claude's choice)*: a gate holds 5 nuggets. A Forge holds 2 ingots' worth of nuggets and 5 finished ingots. Small, so a change to the factory shows its effect quickly.
 
@@ -134,7 +136,7 @@ Agreed with Drew on 2027-01-01, then retuned by Drew the same day after playing 
 
 **Clicking by hand:** at most 5 clicks/s, so 0.2 s apart. At full speed that is worth 5 Apprentice touches, or 2.5 Forges. Early clicks wait for their turn, so clicking faster is never slower.
 
-**Floor:** 5×5. **Measured time:** Drew's first playthrough took about 8 minutes, before the clicking cap and the retuned prices were the defaults. The first guess was 10 to 15.
+**Floor:** 5×5. **Measured time:** Drew's first playthrough took about 8 minutes, before the clicking cap and the retuned prices were the defaults. With them, and no hand-clicking past the first 15 nuggets, he took 3 minutes. That is about as fast as it goes, so a new player should take longer. The first guess was 10 to 15.
 
 ### Tier 2: Iron / Steel *(M2)*
 ### Tier 3: Magic *(M3)*
