@@ -2,7 +2,7 @@
 
 The design contract for the rebuild. If code and this file disagree, one of them is wrong: fix it or log a decision.
 
-- **The original:** a single 6,000-line HTML artifact (`reference/voyd-factori-v1792547288-7233.html`, now in `reference/`). Read it for ideas. **Never copy code from it.**
+- **The original:** a single 6,000-line HTML artifact (`reference/voyd-factori-v1792547288-7233.html`). Read it for ideas. **Never copy code from it.**
 - **What we keep:** the idea, the gameplay, the general progression, the name, the medieval-magic theme and the humour ("we were actually the good guys :(", "got it tysvm").
 - **What changes freely:** item and machine names, flavour text, every number.
 
