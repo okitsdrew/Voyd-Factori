@@ -19,7 +19,12 @@ const save = new SaveManager(
   () => sim.state,
   () => saveConfig.autosaveSeconds * 1000,
 );
-const scene = new FactoryScene({ sim, save, sideElement: document.getElementById('side')! });
+const scene = new FactoryScene({
+  sim,
+  save,
+  floorElement: document.getElementById('floor')!,
+  sideElement: document.getElementById('side')!,
+});
 
 new Phaser.Game({
   parent: 'floor',

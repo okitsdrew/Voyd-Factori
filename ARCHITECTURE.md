@@ -32,9 +32,13 @@ Code lives in `src/<layer>/`. A layer may import only from the layers listed for
 - **Fixed tick.** The sim ticks 20 times per second (`config`). Rendering interpolates between ticks so movement looks smooth.
 - **Whole numbers only.** Item counts are integers. Fractional progress (craft time, helper timers) is kept in ticks or fixed-point values, never in free-floating decimals that drift.
 - **Same input, same result.** A given state plus a list of commands always produces the same result. Tests rely on this.
-- **State is plain data.** The whole game state is a JSON-friendly object: floors and pieces now; bank, upgrades, quests and army as their milestones arrive. Saving means writing it out. Nothing else needs saving. The undo history isn't saved, so it starts empty after a reload.
+- **State is plain data.** The whole game state is a JSON-friendly object: floors, pieces, bank, stock, prices paid, unlocks and the current quest now; upgrades and army as their milestones arrive. Saving means writing it out. Nothing else needs saving. The undo history isn't saved, so it starts empty after a reload.
 - **Floors.** `state.floors` maps a floor id to `{ name, size, pieces, grid }`. `grid` says which piece covers each tile; it is rebuilt from `pieces` on load, so the two can't disagree. The main floor and every Void Cellar are floors, and the sim steps all of them each tick. There is never an "active layer" swapped in and out of global state.
-- **Commands.** Every player action is a command object (`place`, `pickUp`, `move`, `moveSelection`, `rotate`, `setPort`, `lockRecipe`, `click`, …). The sim validates a command, then applies it or rejects it with a reason. A refused command changes nothing. Undo and redo keep the inverse commands: each command returns the one that reverses it. Input devices (mouse now; touch or controller later) only ever produce commands.
+- **Commands.** Every player action is a command object (`place`, `pickUp`, `move`, `moveSelection`, `rotate`, `setPort`, `lockRecipe`, `click`, …). The sim validates a command, then applies it or rejects it with a reason. A refused command changes nothing. Undo and redo keep the inverse commands: each command returns the one that reverses it. A `group` runs several commands as one (drawing a belt line, for example), and if one part is refused, none of it happens. Input devices (mouse now; touch or controller later) only ever produce commands.
+- **Item flow.** `sim/flow.ts` moves every item. Everything moves on shared "belt steps" (8 per second at the starting speed), worked out from the tick count, so nothing can drift. Belts are moved starting from the end of each line, so a full line moves as one. Belts pull items in, taking turns between their sides. Machines and sinks are handed theirs.
+- **The hand.** `sim/hand.ts` gives the player's clicks a top speed and holds one early click until it may land.
+- **Plans.** `sim/planMove.ts` and `sim/planBelts.ts` turn a mouse drag into commands. The preview and the real thing use the same plan, so they always agree.
+- **Live rates.** `sim/rates.ts` listens to events and averages the last few seconds, for display only. It isn't saved.
 - **Clock.** `sim/clock.ts` turns real time into whole ticks and owns pause and speed, so neither is part of the saved state. After a long freeze it skips ahead instead of catching up (no offline progress).
 - **Events.** The sim emits events ("itemBanked", "craftDone", "questComplete", "unlock", "jam") on a bus. UI, audio and quests listen. Systems do not call each other directly.
 
@@ -54,7 +58,7 @@ forge: {
 }
 ```
 
-Each behaviour is one file in `sim/behaviours/` with its own tests. Its settings are typed and checked in `data/behaviours.ts`, and its saved data lives on the piece under `memory.<behaviour>`. M0 has only `footprint` and a temporary `pulse` (a once-a-second blink that proves the sim runs). The full planned set:
+Each behaviour is one file in `sim/behaviours/` with its own tests. Its settings are typed and checked in `data/behaviours.ts`, and its saved data lives on the piece under `memory.<behaviour>`. Built so far: `footprint`, `ports`, `crafter` (one recipe at a time; smart choice and lock come in M2), `generator`, `sink` (takes anything), `helper` (clicks gates) and `belt`. A behaviour can also say how it takes, holds and gives items and what its status is, which is how `flow.ts`, tooltips and pick-up work without knowing any piece by name. The full planned set:
 
 | Behaviour | Does |
 |---|---|
@@ -80,10 +84,10 @@ Each behaviour is one file in `sim/behaviours/` with its own tests. Its settings
 
 ## 5. Data and config
 
-- **No gameplay numbers in code.** Every tunable value goes through `defineConfig(name, group, defaults, meta)` with a min/max/step for the dev menu, or lives in a `data/` registry.
+- **No gameplay numbers in code.** Every tunable value goes through `defineConfig(name, group, defaults, meta)` with a min/max/step for the dev menu, or lives in a `data/` registry. Data can read config through a `get`, as the copper pieces do, so dev menu changes apply at once.
 - **Everything is referred to by string id** (`'forge'`, `'smeltCopper'`, `'nugget'`).
 - **Registries are checked on load.** A missing id, an unknown behaviour or a bad number gives a clear error listing the problem, not a crash deep inside the sim.
-- **The rate calculator** (`sim/calc`) reads only `data` plus the current stats. It doesn't run the sim, so it's instant and always agrees with the recipe data.
+- **The rate calculator** (`sim/calc.ts`) reads only `data` plus the current stats. It doesn't run the sim, so it's instant and always agrees with the recipe data.
 
 ## 6. Army power (thermostat)
 
@@ -103,18 +107,18 @@ Each behaviour is one file in `sim/behaviours/` with its own tests. Its settings
 - **Development phase:** migrations are optional. **"Real" phase:** from a version we declare real, every bump needs one.
 - **Checking.** `parseGameState` checks every part of a loaded save. A damaged save, or one from a newer version, gets the same fresh-start offer.
 - **Export/import.** A file download and upload, in the dev menu and the settings.
-- **Test layouts.** These are in `data/layouts/*.json` and are always migrated when the format changes, because tests load them.
+- **Test layouts.** These are in `data/layouts.ts` as short lists of pieces, and `sim/layouts.ts` turns one into a fresh game. They aren't saves, so a save-format change doesn't touch them.
 
 ## 8. Dev tools
 
-- **Dev menu** (`dev/`). Built so far (M0): the settings list, time controls, tweak export/import, save export/import and adding a Void Cellar. The rest of this list arrives with the systems it needs. It is in the public build too while the game is in development.
+- **Dev menu** (`dev/`). Built so far: the settings list, time controls, rate calculator, test layouts, tweaks and saves (export, copy, import), and cheats (items, unlock everything, finish a quest, add a Void Cellar). The rest of this list arrives with the systems it needs. It is in the public build too while the game is in development.
   - Toggled with the backtick key or a DEV button.
   - Builds itself from every `defineConfig` section: sliders, number boxes, checkboxes, colours. Changed values are highlighted, with a reset for each.
   - Time controls: pause, single tick, ×N speed, fast-forward N minutes headless.
   - Cheats: unlock all, grant items and gold, fake "conquered X".
   - The rate calculator panel.
   - Tweak export/import.
-  - Test layouts: save the current floor to the repo, load any saved layout.
+  - Test layouts: load any layout (built); save the current floor to the repo (later).
   - Scenes can add their own buttons.
 - **Asset maker** (`tools/`, dev-only page, ported from Swimply).
   - **Reused from Swimply:** the sprite editor, the JSON sprite format (palette + character rows), the Workspace, the Vite data-API plugin (whitelisted writes, conflict check) and `applySprite`.
@@ -143,7 +147,7 @@ src/
   main.ts
   config/      defineConfig registry + sections (sim, belts, army, ui…)
   core/        grid, ids, rng, events, save, audio
-  data/        items, recipes, pieces, upgrades, quests, bonuses, modifiers, layouts/
+  data/        items, recipes, pieces, upgrades, quests, bonuses, modifiers, layouts
   sim/         state, tick, commands, undo, floors, stats, army, calc, behaviours/
   render/      art, floor view, piece views, belt/item drawing, overlays
   input/       pointer + keyboard → commands, selection, drag, belt paint
@@ -180,4 +184,5 @@ reference/     the original artifact (read-only)
 
 Places that are getting hard to maintain. Add an entry when you notice one, and remove it when it's fixed. A rebuild of a part is a planned choice made from this list.
 
-- *(empty)*
+- **Code-drawn art** in `render/placeholders.ts` is listed by piece kind. The art milestone replaces it with sprites.
+- **Full rings of belts stand still.** If every slot of a closed loop is taken, nothing can move first. Nothing is lost, and removing one item frees it.

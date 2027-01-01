@@ -1,4 +1,4 @@
-// File downloads and uploads, for saves and tweaks.
+// File downloads and uploads and the clipboard, for saves and tweaks.
 
 export function downloadText(fileName: string, text: string): void {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -17,4 +17,14 @@ export function pickTextFile(onText: (text: string) => void): void {
   input.accept = '.json,application/json';
   input.onchange = () => void input.files?.[0]?.text().then(onText);
   input.click();
+}
+
+/** Puts text on the clipboard. Returns false if the browser refused. Call it from a click. */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 }

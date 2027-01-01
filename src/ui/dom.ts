@@ -10,3 +10,20 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   element.append(...children);
   return element;
 }
+
+/** Changes text only when it's different. Panels refresh many times a second, and this keeps that cheap. */
+export function setText(element: HTMLElement, text: string): void {
+  if (element.textContent !== text) element.textContent = text;
+}
+
+/** A small square in an item's or piece's colour. */
+export function swatch(color: string): HTMLElement {
+  const square = el('span', { className: 'swatch' });
+  square.style.background = color;
+  return square;
+}
+
+/** "1", "0.5" or "2.25". */
+export function rateText(rate: number): string {
+  return `${Number(rate.toFixed(2))}/s`;
+}

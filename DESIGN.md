@@ -44,6 +44,8 @@ Everything placed on a floor is a **piece**. Pieces are made of behaviours (see 
   - at most one port per tile edge;
   - click a port, then click a highlighted side, to move it;
   - double-click a port to switch it off, and again to switch it back on;
+  - moving a port onto a side that has one makes the two swap;
+  - drawing a belt from or to a machine moves a port that isn't connected yet to meet it;
   - any input port accepts any ingredient the machine can use;
   - each output port belongs to one product.
 - **Smart recipes.**
@@ -99,12 +101,12 @@ Everything placed on a floor is a **piece**. Pieces are made of behaviours (see 
   | Space | Pause |
   | R / F | Rotate / flip |
   | Q | Pipette (pick the piece under the cursor) |
-  | 1–9 | Hotbar |
+  | 1–9 | Hotbar: picks from the Workshop list, in order |
   | Right-click | Pick up |
   | B | Belt paint mode |
   | Shift+arrows | Nudge the whole factory |
 
-- **Belt paint mode (B):** drag to draw belts, with automatic corners and direction.
+- **Belt paint mode (B):** drag to draw belts, with automatic corners and direction. Gates can still be clicked while it's on. Holding the right button sweeps belts up.
 - **Paste previews** show a green or red ghost and the total cost.
 - **Editing is allowed while paused.**
 - **Later:** a saved-layouts (blueprint) library.
@@ -183,12 +185,15 @@ Everything placed on a floor is a **piece**. Pieces are made of behaviours (see 
 - Can Void Cellars be upgraded?
 - How villages are accessed (food?).
 - The third village bonus.
-- Exact belt slots per tile, starting speed and stack-size steps (to decide in M1 with the calculator).
+- Belt stack-size steps and the speed upgrade (to decide with the first upgrades in M2).
+- Which milestone brings the Belt Splitter and Belt Highway. Copper works without them, but M2 probably needs them.
 
 ## 15. Parking lot
 
 Ideas for later. Not in scope until moved into a milestone.
 
+- Workshop split into tabs, like Swimply's menu (Drew). Suggested for the start of M2, when there are enough pieces to fill them.
+- Newly unlocked things are highlighted with a red "!" until the mouse passes over them, like Swimply (Drew). Suggested for the start of M2.
 - Longer belt bridges/tunnels (a pair of tiles that skips several).
 - Blueprint library (named saved layouts).
 - Touch and full controller support (the input layer is ready for it).
@@ -201,6 +206,13 @@ Ideas for later. Not in scope until moved into a milestone.
 
 Newest first. One line per decision: date, what, why.
 
+- **2027-01-01:** Copper is a quick intro, so the last quest stays at 1 ingot/s. Pacing targets are a loose baseline, never a minimum. Why: Drew doesn't want to waste the player's time.
+- **2027-01-01:** Drew's first tuning pass: 4 nuggets per ingot instead of 5, and Apprentices, Forges and Copper Gates start at 5 ingots. New floor, belt and port colours. Replaces those copper numbers below.
+- **2027-01-01:** Hand-clicking is capped at 5 clicks per second. Why: Drew asked for it after the first playtest.
+- **2027-01-01:** Copper tier numbers agreed (see `BALANCE.md` Tier 1): belts 8 items/s, Apprentices 1 click/s per touching gate, Forges 5 nuggets → 1 ingot in 2 s, prices ×1.5 per copy, 5×5 floor. Why: they divide evenly, and a small floor makes space the puzzle from the start.
+- **2027-01-01:** A new game starts with a gate and a Vault already placed *(Claude's choice)*. Why: the first thing to learn is the belt between them.
+- **2027-01-01:** The hotbar is the numbered Workshop list, not a separate bar *(Claude's choice)*. Why: with five pieces a second list would only repeat the first.
+- **2027-01-01:** A full machine or belt that is connected shows no warning mark *(Claude's choice)*. Why: making more than the line can use is normal. Warnings are for things the player has to fix.
 - **2027-01-01:** M0 ships a Test Block and a Test Slab instead of real machines *(Claude's choice)*. Why: the copper tier is designed in M1, and placing, undo and saving needed something to work on. M1 removes them.
 - **2027-01-01:** Repo `okitsdrew/Voyd-Factori` is public. Why: free GitHub Pages only works for public repos, and the original game was already public.
 - **2027-01-01:** Rebuild from scratch in TS + Vite + Phaser 3 with a pure sim. Why: the artifact mixed logic and drawing in one file and became impossible to change safely.
