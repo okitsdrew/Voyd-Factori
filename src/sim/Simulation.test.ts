@@ -60,12 +60,12 @@ test('a group is one undo step, and if one part is refused nothing happens', () 
 
 test('buying gets dearer, and undo gives back the money and the price', () => {
   const sim = sandbox();
-  sim.state.bank = { nugget: 20, ingot: 40 };
+  sim.state.bank = { nugget: 20, ingot: 15 };
   play(sim, place('apprentice', 0, 0), place('apprentice', 1, 0), place('apprentice', 2, 0));
   expect(sim.state.bank).toEqual({ nugget: 5, ingot: 2 });
-  expect(sim.execute(place('apprentice', 3, 0))).toBe('Another Apprentice costs 34 copper ingots (you have 2).');
+  expect(sim.execute(place('apprentice', 3, 0))).toBe('Another Apprentice costs 11 copper ingots (you have 2).');
   sim.undo();
-  expect(sim.state.bank).toEqual({ nugget: 5, ingot: 25 });
+  expect(sim.state.bank).toEqual({ nugget: 5, ingot: 10 });
   expect(sim.state.bought).toEqual({ apprentice: 2 });
 });
 
@@ -73,7 +73,7 @@ test('picking up is free: the piece goes to stock and its contents to the bank',
   const sim = play(sandbox(), place('forge', 0, 0), place('belt', 1, 0, 1));
   sim.state.bank = {};
   Object.assign(at(sim, 0, 0).memory.crafter as CrafterMemory, { in: { nugget: 7 }, out: { ingot: 2 } });
-  sim.run(5); // starts a craft, whose 5 nuggets must come back too
+  sim.run(5); // starts a craft, whose nuggets must come back too
   play(sim, { type: 'pickUp', floor: 'main', pieces: ['p1', 'p2'] });
   expect(sim.state.bank).toEqual({ nugget: 7, ingot: 2 });
   expect(sim.state.delivered).toEqual({});

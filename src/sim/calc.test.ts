@@ -6,10 +6,10 @@ import { gameFromLayout } from './layouts';
 import { Simulation } from './Simulation';
 import { at, place, play, sandbox, seconds } from './testHelpers';
 
-test('1 ingot per second needs 2 Forges and 5 touching sides, as BALANCE.md says', () => {
+test('1 ingot per second needs 2 Forges and 4 touching sides, as BALANCE.md says', () => {
   const plan = planFor('ingot', 1);
   expect(plan).toMatchObject({ maker: 'forge', machines: 2, belts: 1 / 8 });
-  expect(plan.inputs).toMatchObject([{ maker: 'copperGate', rate: 5, clicks: { perSecond: 5, touches: 5 }, belts: 5 / 8 }]);
+  expect(plan.inputs).toMatchObject([{ maker: 'copperGate', rate: 4, clicks: { perSecond: 4, touches: 4 }, belts: 4 / 8 }]);
   expect(beltCapacity()).toBe(8);
 });
 

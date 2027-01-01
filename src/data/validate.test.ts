@@ -33,8 +33,8 @@ test('every mistake is listed by name', () => {
 
 test('prices are the ones agreed in BALANCE.md', () => {
   const prices = (kind: string) => [0, 1, 2, 3].map((bought) => priceOf(PIECE_DEFS[kind]!.price!, bought));
-  expect(prices('apprentice')).toEqual([{ nugget: 15 }, { ingot: 15 }, { ingot: 23 }, { ingot: 34 }]);
-  expect(prices('forge')).toEqual([{ nugget: 30 }, { ingot: 30 }, { ingot: 45 }, { ingot: 68 }]);
-  expect(prices('copperGate').slice(0, 3)).toEqual([{ ingot: 15 }, { ingot: 23 }, { ingot: 34 }]);
+  expect(prices('apprentice')).toEqual([{ nugget: 15 }, { ingot: 5 }, { ingot: 8 }, { ingot: 11 }]);
+  expect(prices('forge')).toEqual([{ nugget: 30 }, { ingot: 5 }, { ingot: 8 }, { ingot: 11 }]);
+  expect(prices('copperGate').slice(0, 3)).toEqual([{ ingot: 5 }, { ingot: 8 }, { ingot: 11 }]);
   expect(prices('vault').slice(0, 3)).toEqual([{ ingot: 10 }, { ingot: 15 }, { ingot: 23 }]);
 });

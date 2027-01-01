@@ -99,7 +99,7 @@ One section per tier, filled in when that tier is designed: items, recipes (with
 
 ### Tier 1: Copper
 
-Agreed with Drew on 2027-01-01. The live values are in `config/copper.ts` and `config/belts.ts`, so the dev menu can change them.
+Agreed with Drew on 2027-01-01, then retuned by Drew the same day after playing it. The live values are in `config/copper.ts` and `config/belts.ts`, so the dev menu can change them.
 
 **Speeds**
 
@@ -107,24 +107,24 @@ Agreed with Drew on 2027-01-01. The live values are in `config/copper.ts` and `c
 |---|---|---|
 | Copper Gate | 1 nugget per click | depends on clicks (5/s at most by hand) |
 | Apprentice | 1 click per second on **every** gate touching its sides | 1 nugget/s per touching side |
-| Forge | 5 nuggets → 1 ingot in 2 s | eats 2.5 nuggets/s, makes 0.5 ingots/s |
-| Belt | 2 tiles/s × 4 slots × stacks of 1 | carries 8 items/s, enough for 3 Forges |
+| Forge | 4 nuggets → 1 ingot in 2 s | eats 2 nuggets/s, makes 0.5 ingots/s |
+| Belt | 2 tiles/s × 4 slots × stacks of 1 | carries 8 items/s, exactly enough for 4 Forges |
 
-**Calculator snapshot for 1 ingot/s:** 2 Forges, 5 nuggets/s, so 5 touching sides. One belt is 63% full with the nuggets.
+**Calculator snapshot for 1 ingot/s:** 2 Forges, 4 nuggets/s, so 4 touching sides. One belt is 50% full with the nuggets.
 
-**What that means on the floor.** 5 touches is the perfect split, half of them to each Forge. Without a Belt Splitter you can't split one gate's nuggets between two Forges, and each Forge needs 2.5/s of its own. So a real factory needs two groups with 3 or more touches each. 3 gates and 3 Apprentices in a 2×3 checkerboard touch on 7 sides (3 + 2 + 2), which does it. That is the `copperGoal` test layout. 3 gates and 2 Apprentices (5 touches) reach 0.9/s, unless you click a gate now and then.
+**What that means on the floor.** The rule of thumb is **2 touches feed 1 Forge**. 2 gates and 2 Apprentices in a 2×2 checkerboard touch on 4 sides, 2 per gate, so each gate feeds its own Forge with nothing left over. That is the `copperGoal` test layout, and it needs no Belt Splitter. 3 gates and 3 Apprentices in a 2×3 checkerboard touch on 7 sides (3 + 2 + 2), enough for 3 Forges and 1.5 ingots/s, which also fits on the 5×5 floor.
 
 **Prices** (each copy costs 1.5 times the last)
 
 | Piece | First one you buy | Then |
 |---|---|---|
-| Apprentice | 15 nuggets | 15 ingots, 23, 34… |
-| Forge | 30 nuggets | 30 ingots, 45, 68… |
-| Copper Gate (one is given) | 15 ingots | 23, 34… |
+| Apprentice | 15 nuggets | 5 ingots, 8, 11… |
+| Forge | 30 nuggets | 5 ingots, 8, 11… |
+| Copper Gate (one is given) | 5 ingots | 8, 11… |
 | Vault (one is given) | 10 ingots | 15, 23… |
 | Belt | free | free |
 
-**Time between purchases:** about 25 to 75 s with no hand-clicking, going by the income at each step. Reaching 3 gates, 3 Apprentices and 2 Forges takes about 4 minutes of saving up, plus building time. *These are estimates. Replace them with measured times after Drew's playtest.*
+**Time between purchases:** after the first Forge, about 8 to 20 s with no hand-clicking. 2 gates, 2 Apprentices and 2 Forges cost 15 ingots, about 40 s of saving. That is faster than the 30 to 90 s target in §5. *Estimated from the income at each step.*
 
 **Buffers** *(Claude's choice)*: a gate holds 5 nuggets. A Forge holds 2 ingots' worth of nuggets and 5 finished ingots. Small, so a change to the factory shows its effect quickly.
 
@@ -132,9 +132,9 @@ Agreed with Drew on 2027-01-01. The live values are in `config/copper.ts` and `c
 
 **How "keep it up" is measured:** each delivered ingot buys 1 second and every second spends one. At most 3 seconds can be saved up, so flushing a full belt doesn't count as a steady factory. If the time runs out, the 60 seconds start again.
 
-**Clicking by hand:** at most 5 clicks/s, so 0.2 s apart. At full speed that is worth 5 Apprentice touches, or 2 Forges. Early clicks wait for their turn, so clicking faster is never slower.
+**Clicking by hand:** at most 5 clicks/s, so 0.2 s apart. At full speed that is worth 5 Apprentice touches, or 2.5 Forges. Early clicks wait for their turn, so clicking faster is never slower.
 
-**Floor:** 5×5. **Measured time:** Drew's first playthrough took about 8 minutes, with no cap on clicking yet. The first guess was 10 to 15.
+**Floor:** 5×5. **Measured time:** Drew's first playthrough took about 8 minutes, before the clicking cap and the retuned prices were the defaults. The first guess was 10 to 15.
 
 ### Tier 2: Iron / Steel *(M2)*
 ### Tier 3: Magic *(M3)*

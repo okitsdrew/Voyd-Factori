@@ -18,26 +18,20 @@ export const LAYOUTS: Record<string, Layout> = {
     name: 'Copper: 1 ingot/s',
     size: [5, 5],
     pieces: [
-      // Three gates and three Apprentices packed so they touch on seven sides.
-      { kind: 'copperGate', x: 1, y: 1, rotation: 3 },
+      // Two gates and two Apprentices in a checkerboard: each gate is touched twice, which feeds one Forge.
+      { kind: 'copperGate', x: 1, y: 1, rotation: 2 },
       { kind: 'apprentice', x: 2, y: 1 },
-      { kind: 'copperGate', x: 3, y: 1, rotation: 3 },
       { kind: 'apprentice', x: 1, y: 2 },
       { kind: 'copperGate', x: 2, y: 2, rotation: 1 },
-      { kind: 'apprentice', x: 3, y: 2 },
-      // The middle gate feeds its own Forge directly.
+      // The right gate feeds its Forge directly.
       { kind: 'forge', x: 2, y: 3, rotation: 1 },
       { kind: 'vault', x: 2, y: 4 },
-      // The other two share a belt around the edge to the second Forge.
-      { kind: 'belt', x: 1, y: 0, rotation: 1 },
-      { kind: 'belt', x: 2, y: 0, rotation: 1 },
-      { kind: 'belt', x: 3, y: 0, rotation: 1 },
-      { kind: 'belt', x: 4, y: 0, rotation: 2 },
-      { kind: 'belt', x: 4, y: 1, rotation: 2 },
-      { kind: 'belt', x: 4, y: 2, rotation: 2 },
-      { kind: 'belt', x: 4, y: 3, rotation: 2 },
-      { kind: 'belt', x: 4, y: 4, rotation: 3 },
-      { kind: 'forge', x: 3, y: 4, rotation: 2 },
+      // The left gate's line runs down the edge.
+      { kind: 'belt', x: 0, y: 1, rotation: 2 },
+      { kind: 'belt', x: 0, y: 2, rotation: 2 },
+      { kind: 'forge', x: 0, y: 3, rotation: 1 },
+      { kind: 'belt', x: 0, y: 4, rotation: 1 },
+      { kind: 'belt', x: 1, y: 4, rotation: 1 },
     ],
   },
 };

@@ -43,7 +43,7 @@ test('an Apprentice clicks every gate touching its sides once a second', () => {
   expect(delivered(sim)).toEqual({ nugget: 20 });
 });
 
-test('a forge makes one ingot from 5 nuggets every 2 seconds, without a gap between', () => {
+test('a forge makes one ingot from 4 nuggets every 2 seconds, without a gap between', () => {
   const sim = play(sandbox(), place('forge', 1, 0), place('vault', 2, 0));
   const forge = at(sim, 1, 0).memory.crafter as CrafterMemory;
   forge.in = { nugget: 50 };
@@ -56,13 +56,13 @@ test('a forge with a blocked output stops, says why and keeps what it has', () =
   const forge = at(sim, 1, 0).memory.crafter as CrafterMemory;
   forge.in = { nugget: 40 };
   sim.run(seconds(60));
-  expect(forge).toEqual({ in: { nugget: 15 }, out: { ingot: 5 }, craft: null });
+  expect(forge).toEqual({ in: { nugget: 20 }, out: { ingot: 5 }, craft: null });
   expect(statusOf(sim.state.floors.main!, at(sim, 1, 0)).text).toContain('output full');
 });
 
 test('a forge says how many nuggets it is waiting for', () => {
   const sim = play(sandbox(), place('forge', 1, 0));
-  (at(sim, 1, 0).memory.crafter as CrafterMemory).in = { nugget: 4 };
+  (at(sim, 1, 0).memory.crafter as CrafterMemory).in = { nugget: 3 };
   sim.run(1);
   expect(statusOf(sim.state.floors.main!, at(sim, 1, 0)).text).toBe('Waiting: needs 1 copper nugget.');
 });
