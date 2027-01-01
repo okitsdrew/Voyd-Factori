@@ -201,6 +201,7 @@ Ideas for later. Not in scope until moved into a milestone.
 
 Newest first. One line per decision: date, what, why.
 
+- **2027-01-01:** Repo `okitsdrew/Voyd-Factori` is public. Why: free GitHub Pages only works for public repos, and the original game was already public.
 - **2027-01-01:** Rebuild from scratch in TS + Vite + Phaser 3 with a pure sim. Why: the artifact mixed logic and drawing in one file and became impossible to change safely.
 - **2027-01-01:** Sink-only storage; Forge n Store removed. Why: uncollected and auto-collected resources were confusing.
 - **2027-01-01:** One-lane first-in-first-out belts with real item stacks. Why: clear to read, makes mixing a real puzzle, and stacks give a space-friendly upgrade path. Two lanes were considered and rejected.

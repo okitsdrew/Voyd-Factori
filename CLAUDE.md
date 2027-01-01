@@ -52,5 +52,5 @@ During development, a save-version bump offers a fresh start with the old save b
 ## Status
 
 - **Current milestone:** M0 (setup). Not started.
-- **Repo:** `okitsdrew/voyd-factori` (private), to be created in M0.
+- **Repo:** [okitsdrew/Voyd-Factori](https://github.com/okitsdrew/Voyd-Factori). **Public on purpose:** GitHub Pages needs a public repo on a free account. Never commit secrets.
 - **The original artifact** is at `original/voyd-factori-v1792547288-7233.html`. Move it to `reference/` in M0.
