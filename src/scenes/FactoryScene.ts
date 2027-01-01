@@ -206,6 +206,7 @@ export class FactoryScene extends Phaser.Scene {
 
   private addDevButtons(): void {
     this.devMenu.addButton('Save', 'Export', () => downloadText('voyd-save.json', this.save.encode()));
+    this.devMenu.addButton('Save', 'Copy', () => this.devMenu.copy(this.save.encode(), 'Save copied.'));
     this.devMenu.addButton('Save', 'Import', () =>
       pickTextFile((text) => {
         try {

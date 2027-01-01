@@ -204,6 +204,7 @@ Ideas for later. Not in scope until moved into a milestone.
 
 Newest first. One line per decision: date, what, why.
 
+- **2027-01-01:** Hand-clicking is capped at 5 clicks per second. Why: Drew asked for it after the first playtest.
 - **2027-01-01:** Copper tier numbers agreed (see `BALANCE.md` Tier 1): belts 8 items/s, Apprentices 1 click/s per touching gate, Forges 5 nuggets → 1 ingot in 2 s, prices ×1.5 per copy, 5×5 floor. Why: they divide evenly, and a small floor makes space the puzzle from the start.
 - **2027-01-01:** A new game starts with a gate and a Vault already placed *(Claude's choice)*. Why: the first thing to learn is the belt between them.
 - **2027-01-01:** The hotbar is the numbered Workshop list, not a separate bar *(Claude's choice)*. Why: with five pieces a second list would only repeat the first.

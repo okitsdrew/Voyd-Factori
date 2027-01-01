@@ -4,6 +4,7 @@ import { behavioursOf } from './behaviours';
 import { applyCommand, type Command } from './commands';
 import type { SimEvents } from './events';
 import { runFlow } from './flow';
+import { runHand } from './hand';
 import { runQuests } from './quests';
 import { Rates } from './rates';
 import { newGame, type GameState } from './state';
@@ -70,6 +71,7 @@ export class Simulation {
   private tick(): void {
     const state = this.current;
     state.tick += 1;
+    runHand(state, this.events);
     for (const floor of Object.values(state.floors)) {
       for (const piece of Object.values(floor.pieces)) {
         for (const { name, behaviour, settings } of behavioursOf(piece.kind)) {

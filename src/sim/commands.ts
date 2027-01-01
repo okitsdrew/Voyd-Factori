@@ -5,9 +5,9 @@ import { pieces, priceOf } from '../data/pieces';
 import type { EventBus } from '../core/events';
 import { contentsOf, emptiedCopy } from './behaviours';
 import { lift, putDown, whyItDoesNotFit } from './behaviours/footprint';
-import { work } from './behaviours/generator';
 import { whyPortsAreWrong, type PortsMemory } from './behaviours/ports';
 import type { SimEvents } from './events';
+import { clickByHand } from './hand';
 import { finishQuest } from './quests';
 import { addPiece, createFloor, type Floor, type GameState, type Piece } from './state';
 
@@ -20,7 +20,7 @@ export type Command =
   /** Moves and turns any number of pieces at once: all of them, or none if one doesn't fit. */
   | { type: 'move'; floor: string; moves: PieceMove[] }
   | { type: 'setPorts'; floor: string; piece: string; ports: PortsMemory }
-  /** Works a gate by hand. */
+  /** Works a gate by hand. The hand has a top speed: see `hand.ts`. */
   | { type: 'click'; floor: string; piece: string }
   /** Several commands that count as one, for undo too. If one is refused, none happen. */
   | { type: 'group'; commands: Command[] }
@@ -131,7 +131,7 @@ const handlers: Handlers = {
     if (!piece) return no(GONE);
     const { name, behaviours } = pieces.get(piece.kind);
     if (!behaviours.generator) return no(`Clicking a ${name} does nothing.`);
-    if (!work(piece, events)) return no(`The ${name} is full. Give its ${items.get(behaviours.generator.item).plural} somewhere to go.`);
+    if (!clickByHand(state, floorId, piece, events)) return no(`The ${name} is full. Give its ${items.get(behaviours.generator.item).plural} somewhere to go.`);
     return { ok: true, inverse: null, events: [] };
   },
 

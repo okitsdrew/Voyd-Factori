@@ -36,6 +36,7 @@ Code lives in `src/<layer>/`. A layer may import only from the layers listed for
 - **Floors.** `state.floors` maps a floor id to `{ name, size, pieces, grid }`. `grid` says which piece covers each tile; it is rebuilt from `pieces` on load, so the two can't disagree. The main floor and every Void Cellar are floors, and the sim steps all of them each tick. There is never an "active layer" swapped in and out of global state.
 - **Commands.** Every player action is a command object (`place`, `pickUp`, `move`, `moveSelection`, `rotate`, `setPort`, `lockRecipe`, `click`, …). The sim validates a command, then applies it or rejects it with a reason. A refused command changes nothing. Undo and redo keep the inverse commands: each command returns the one that reverses it. A `group` runs several commands as one (drawing a belt line, for example), and if one part is refused, none of it happens. Input devices (mouse now; touch or controller later) only ever produce commands.
 - **Item flow.** `sim/flow.ts` moves every item. Everything moves on shared "belt steps" (8 per second at the starting speed), worked out from the tick count, so nothing can drift. Belts are moved starting from the end of each line, so a full line moves as one. Belts pull items in, taking turns between their sides. Machines and sinks are handed theirs.
+- **The hand.** `sim/hand.ts` gives the player's clicks a top speed and holds one early click until it may land.
 - **Plans.** `sim/planMove.ts` and `sim/planBelts.ts` turn a mouse drag into commands. The preview and the real thing use the same plan, so they always agree.
 - **Live rates.** `sim/rates.ts` listens to events and averages the last few seconds, for display only. It isn't saved.
 - **Clock.** `sim/clock.ts` turns real time into whole ticks and owns pause and speed, so neither is part of the saved state. After a long freeze it skips ahead instead of catching up (no offline progress).
@@ -110,7 +111,7 @@ Each behaviour is one file in `sim/behaviours/` with its own tests. Its settings
 
 ## 8. Dev tools
 
-- **Dev menu** (`dev/`). Built so far: the settings list, time controls, rate calculator, test layouts, tweak export/import, save export/import, and cheats (items, unlock everything, finish a quest, add a Void Cellar). The rest of this list arrives with the systems it needs. It is in the public build too while the game is in development.
+- **Dev menu** (`dev/`). Built so far: the settings list, time controls, rate calculator, test layouts, tweaks and saves (export, copy, import), and cheats (items, unlock everything, finish a quest, add a Void Cellar). The rest of this list arrives with the systems it needs. It is in the public build too while the game is in development.
   - Toggled with the backtick key or a DEV button.
   - Builds itself from every `defineConfig` section: sliders, number boxes, checkboxes, colours. Changed values are highlighted, with a reset for each.
   - Time controls: pause, single tick, ×N speed, fast-forward N minutes headless.

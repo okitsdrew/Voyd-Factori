@@ -24,6 +24,27 @@ export function beltProgress(tick: number): number {
   return (tick * beltStepsPerSecond()) / simConfig.ticksPerSecond;
 }
 
+/**
+ * How far a stack that just moved has slid into its slot, between ticks, for drawing. Steps only
+ * happen on whole ticks, so this can run a little past 1 before the next step carries on from there.
+ */
+export function slideProgress(tick: number, betweenTicks: number): number {
+  return beltProgress(tick + betweenTicks) - Math.floor(beltProgress(tick));
+}
+
+/**
+ * Where each stack on a belt is drawn, from 0 at the way in to 1 at the way out. A stack with a
+ * stopped one right ahead never slides past its slot.
+ */
+export function cargoPositions({ slots }: BeltMemory, slide: number): (number | null)[] {
+  return slots.map((stack, i) => {
+    if (!stack) return null;
+    const ahead = slots[i + 1];
+    const slid = ahead && !ahead.moved ? Math.min(slide, 1) : slide;
+    return (i + 0.5 - (stack.moved ? 1 - slid : 0)) / slots.length;
+  });
+}
+
 /** Moves every floor's items along. Call once per tick, after the tick is counted. */
 export function runFlow(state: GameState, events: EventBus<SimEvents>): void {
   // Counted from the clock instead of stored, so it can't drift and there's nothing to save.

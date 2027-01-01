@@ -10,11 +10,30 @@ const click = (piece: string) => ({ type: 'click', floor: 'main', piece }) as co
 
 test('a click makes a nugget on the gate’s output, and a full gate refuses', () => {
   const sim = play(sandbox(), place('copperGate', 0, 0));
-  for (let i = 0; i < 5; i++) expect(sim.execute(click('p1'))).toBeNull();
+  for (let i = 0; i < 5; i++) {
+    expect(sim.execute(click('p1'))).toBeNull();
+    sim.run(4);
+  }
   expect((at(sim, 0, 0).memory.generator as GeneratorMemory).out).toEqual({ nugget: 5 });
   expect(sim.execute(click('p1'))).toContain('full');
   expect(delivered(sim)).toEqual({});
   expect(statusOf(sim.state.floors.main!, at(sim, 0, 0)).kind).toBe('blocked');
+});
+
+test.each([6, 20])('clicking %i times a second counts as 5, never fewer', (perSecond) => {
+  const sim = play(sandbox(), place('copperGate', 0, 0), place('vault', 1, 0));
+  let owed = 0;
+  for (let i = 0; i < seconds(10); i++) {
+    owed += perSecond;
+    if (owed >= seconds(1)) {
+      sim.execute(click('p1'));
+      owed -= seconds(1);
+    }
+    sim.run(1);
+  }
+  sim.run(seconds(1));
+  expect(delivered(sim).nugget).toBeGreaterThanOrEqual(49);
+  expect(delivered(sim).nugget).toBeLessThanOrEqual(51);
 });
 
 test('an Apprentice clicks every gate touching its sides once a second', () => {

@@ -15,7 +15,7 @@ export interface ShortcutActions {
 export function listenForShortcuts(actions: ShortcutActions): void {
   window.addEventListener('keydown', (event) => {
     const { target } = event;
-    if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) return;
+    if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) return;
     if (target instanceof Element && target.closest('dialog')) return;
     const action = actionFor(event, actions);
     if (!action) return;

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { parseGameState } from './saveFormat';
+import { migrations, parseGameState } from './saveFormat';
 import { Simulation } from './Simulation';
 import { place, play, sandbox } from './testHelpers';
 
@@ -41,4 +41,9 @@ test.each<[string, (state: any) => void]>([
   const raw = JSON.parse(JSON.stringify(playedGame()));
   breakIt(raw);
   expect(() => parseGameState(raw)).toThrow(/save/);
+});
+
+test('a version 2 save still opens', () => {
+  const { hand: _, ...old } = playedGame();
+  expect(parseGameState(migrations[2]!(old)).hand).toEqual({ readyAt: 0, waiting: null });
 });

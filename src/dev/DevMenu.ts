@@ -10,7 +10,7 @@ import {
   type NumberMeta,
 } from '../config/registry';
 import { simConfig } from '../config/sim';
-import { downloadText, pickTextFile } from '../core/files';
+import { copyText, downloadText, pickTextFile } from '../core/files';
 import type { Clock } from '../sim/clock';
 import type { Simulation } from '../sim/Simulation';
 import { CalcPanel } from './CalcPanel';
@@ -23,6 +23,7 @@ export class DevMenu {
   private readonly root = document.createElement('div');
   private readonly toggleButton = button('DEV', () => this.toggle());
   private readonly status = document.createElement('p');
+  private readonly copyBox = Object.assign(document.createElement('textarea'), { readOnly: true, hidden: true, ariaLabel: 'Text to copy' });
   /** Buttons stay above the long list of settings, whoever adds them and whenever. */
   private readonly actions = document.createElement('div');
   private readonly settings = document.createElement('div');
@@ -42,7 +43,7 @@ export class DevMenu {
     const title = document.createElement('h1');
     title.textContent = 'Dev menu';
     const close = button('Close', () => this.toggle());
-    this.root.append(title, close, this.status, this.actions, this.settings);
+    this.root.append(title, close, this.status, this.copyBox, this.actions, this.settings);
     // First in the page, so the factory floor shrinks beside it instead of hiding under it.
     document.body.prepend(this.root);
     document.body.append(this.toggleButton);
@@ -67,6 +68,7 @@ export class DevMenu {
 
     this.addPanel('Rate calculator', new CalcPanel().root);
     this.addButton('Tweaks', 'Export', () => downloadText('voyd-tweaks.json', JSON.stringify(exportTweaks(), null, 2)));
+    this.addButton('Tweaks', 'Copy', () => this.copy(JSON.stringify(exportTweaks()), 'Tweaks copied. Paste them in a message to Claude.'));
     this.addButton('Tweaks', 'Import', () => pickTextFile((text) => this.loadTweaks(text)));
     this.addButton('Tweaks', 'Reset all', () => resetAllConfig());
     for (const section of configSections()) this.addSettings(section);
@@ -99,6 +101,18 @@ export class DevMenu {
 
   say(text: string): void {
     this.status.textContent = text;
+    this.copyBox.hidden = true;
+  }
+
+  /** Copies text for pasting elsewhere. If the browser refuses, shows it ready to copy by hand. */
+  copy(text: string, done: string): void {
+    void copyText(text).then((worked) => {
+      this.say(worked ? done : 'The browser blocked copying. Press Ctrl+C to copy this:');
+      if (worked) return;
+      this.copyBox.value = text;
+      this.copyBox.hidden = false;
+      this.copyBox.select();
+    });
   }
 
   private reportTime(): void {

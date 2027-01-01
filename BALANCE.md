@@ -105,7 +105,7 @@ Agreed with Drew on 2027-01-01. The live values are in `config/copper.ts` and `c
 
 | Thing | Value | Per second |
 |---|---|---|
-| Copper Gate | 1 nugget per click | depends on clicks |
+| Copper Gate | 1 nugget per click | depends on clicks (5/s at most by hand) |
 | Apprentice | 1 click per second on **every** gate touching its sides | 1 nugget/s per touching side |
 | Forge | 5 nuggets → 1 ingot in 2 s | eats 2.5 nuggets/s, makes 0.5 ingots/s |
 | Belt | 2 tiles/s × 4 slots × stacks of 1 | carries 8 items/s, enough for 3 Forges |
@@ -132,7 +132,9 @@ Agreed with Drew on 2027-01-01. The live values are in `config/copper.ts` and `c
 
 **How "keep it up" is measured:** each delivered ingot buys 1 second and every second spends one. At most 3 seconds can be saved up, so flushing a full belt doesn't count as a steady factory. If the time runs out, the 60 seconds start again.
 
-**Floor:** 5×5. **Time budget:** 10 to 15 minutes, a guess until it's playtested.
+**Clicking by hand:** at most 5 clicks/s, so 0.2 s apart. At full speed that is worth 5 Apprentice touches, or 2 Forges. Early clicks wait for their turn, so clicking faster is never slower.
+
+**Floor:** 5×5. **Measured time:** Drew's first playthrough took about 8 minutes, with no cap on clicking yet. The first guess was 10 to 15.
 
 ### Tier 2: Iron / Steel *(M2)*
 ### Tier 3: Magic *(M3)*

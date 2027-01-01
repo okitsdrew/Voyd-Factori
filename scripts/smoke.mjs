@@ -41,6 +41,11 @@ try {
     await page.mouse.up({ button });
     await frame();
   };
+  /** Clicks the gate once, slowly enough that every click counts. */
+  const clickGate = async () => {
+    await clickTile(0, 2);
+    await page.waitForTimeout(220);
+  };
   const drag = async (...tiles) => {
     await moveTo(...tiles[0]);
     await page.mouse.down();
@@ -63,7 +68,7 @@ try {
   await page.keyboard.press('b');
   await drag([0, 2], [2, 2], [4, 2]);
   check((await pieceCount()) === 5, 'dragging from the gate to the Vault should lay three belts');
-  for (let i = 0; i < 3; i++) await clickTile(0, 2);
+  for (let i = 0; i < 3; i++) await clickGate();
   await shot('belts');
   await run(4);
   check((await game()).bank.nugget === 4, 'pressing on the gate to draw and then three clicks should bank four nuggets');
@@ -72,7 +77,7 @@ try {
   step = 'tutorial: buy an Apprentice and a Forge';
   for (let round = 0; round < 3; round++) {
     const left = round < 2 ? 4 : 3;
-    for (let i = 0; i < left; i++) await clickTile(0, 2);
+    for (let i = 0; i < left; i++) await clickGate();
     await run(4);
   }
   await page.keyboard.press('Escape');
@@ -145,6 +150,10 @@ try {
   const tileSize = page.getByLabel('Tile size (px)').first();
   await tileSize.fill('24');
   await tileSize.press('Enter');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('#dev-menu section', { has: page.getByRole('heading', { name: 'Tweaks' }) }).getByRole('button', { name: 'Copy' }).click();
+  await page.getByText('Tweaks copied').waitFor();
+  check((await page.evaluate(() => navigator.clipboard.readText())) === '{"view":{"tileSize":24}}', 'Copy should put the tweaks on the clipboard');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('#dev-menu section', { has: page.getByRole('heading', { name: 'Tweaks' }) }).getByRole('button', { name: 'Export' }).click(),

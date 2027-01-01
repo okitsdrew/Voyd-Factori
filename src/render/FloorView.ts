@@ -12,7 +12,7 @@ import { helpedBy } from '../sim/behaviours/helper';
 import { portPlace, type PortRef, type PortsMemory } from '../sim/behaviours/ports';
 import { createMemory } from '../sim/behaviours';
 import { beltCapacity } from '../sim/calc';
-import { beltProgress, feederOn } from '../sim/flow';
+import { beltProgress, cargoPositions, feederOn, slideProgress } from '../sim/flow';
 import type { Floor, Piece } from '../sim/state';
 import { statusOf } from '../sim/status';
 import { secondsToTicks } from '../sim/time';
@@ -119,11 +119,10 @@ export class FloorView {
 
   private drawCargo(floor: Floor, belt: Piece, pen: Pen, frame: FrameInfo): void {
     const { slots } = belt.memory.belt as BeltMemory;
-    const progress = beltProgress(frame.tick + frame.betweenTicks) % 1;
+    const positions = cargoPositions(belt.memory.belt as BeltMemory, slideProgress(frame.tick, frame.betweenTicks));
     for (const [i, stack] of slots.entries()) {
       if (!stack) continue;
-      const along = (i + 0.5 - (stack.moved ? 1 - progress : 0)) / slots.length;
-      const { x, y } = alongBelt(stack.from, along);
+      const { x, y } = alongBelt(stack.from, positions[i]!);
       drawStack(pen, stack, x, y);
     }
     const front = slots.at(-1);

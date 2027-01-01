@@ -4,6 +4,7 @@ import type { Rotation, Size } from '../core/grid';
 import { STARTING_PIECES } from '../data/quests';
 import { createMemory } from './behaviours';
 import { putDown } from './behaviours/footprint';
+import { newHandMemory, type HandMemory } from './hand';
 import { newQuestMemory, type QuestMemory } from './quests';
 
 /** The whole game, as plain data. Saving the game means writing this out. */
@@ -23,6 +24,7 @@ export interface GameState {
   /** Kinds of piece the Workshop offers. */
   unlocked: string[];
   quest: QuestMemory;
+  hand: HandMemory;
 }
 
 export interface Floor {
@@ -62,6 +64,7 @@ export function emptyGame(size: Size = { w: floorConfig.mainWidth, h: floorConfi
     bought: {},
     unlocked: [...STARTING_PIECES],
     quest: newQuestMemory(),
+    hand: newHandMemory(),
   };
 }
 

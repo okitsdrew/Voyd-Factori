@@ -6,16 +6,20 @@ import { pieces } from '../data/pieces';
 import { behavioursOf } from './behaviours';
 import { putDown, whyItDoesNotFit } from './behaviours/footprint';
 import { QUEST_DEFS } from '../data/quests';
+import { newHandMemory, type HandMemory } from './hand';
 import type { QuestMemory } from './quests';
 import { createFloor, MAIN_FLOOR, type Floor, type GameState, type Piece } from './state';
 
 export const SAVE_KEY = 'voyd-factori.save';
 
 /** Raise this whenever the shape of GameState changes. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** `migrations[n]` upgrades a version-n save to n+1. Without one, players are offered a fresh start. */
-export const migrations: Record<number, Migration> = {};
+export const migrations: Record<number, Migration> = {
+  // Version 3 added the top clicking speed.
+  2: (state) => ({ ...(state as object), hand: newHandMemory() }),
+};
 
 /** Rebuilds a game from loaded data, checking every part. Throws in plain words if it's damaged. */
 export function parseGameState(raw: unknown): GameState {
@@ -38,7 +42,18 @@ export function parseGameState(raw: unknown): GameState {
     bought: counts(state.bought, pieces, 'the price list'),
     unlocked: parseUnlocked(state.unlocked),
     quest: parseQuest(state.quest),
+    hand: parseHand(state.hand),
   };
+}
+
+function parseHand(raw: unknown): HandMemory {
+  const what = 'the clicking speed';
+  const data = record(raw, what);
+  const readyAt = whole(data.readyAt, what);
+  if (data.waiting === null) return { readyAt, waiting: null };
+  const { floor, piece } = record(data.waiting, what);
+  if (typeof floor !== 'string' || typeof piece !== 'string') throw damaged(what);
+  return { readyAt, waiting: { floor, piece } };
 }
 
 function parseUnlocked(raw: unknown): string[] {
