@@ -175,8 +175,8 @@ Everything placed on a floor is a **piece**. Pieces are made of behaviours (see 
 | **M0** (done) | Setup: repo, Vite/TS/Phaser, docs, layer check, pre-commit hook, sim tests, dev menu skeleton, save system, multi-floor sim base, command/undo base |
 | **M1** (done) | Copper tier: gate, Apprentice, Forge, belts, Vault, movable ports, core editing (drag, swap/slide, undo, pipette, hotbar, belt paint), rate calculator, new tutorial start |
 | **Art** (next) | Asset maker ported from Swimply (sprite editor, JSON art, save plumbing) with new Pieces and Floor tabs, 32×32 tiles |
-| **M2** | First, menus and onboarding: Workshop tabs, red "!" on new unlocks, spotlight tutorials (details below). Then iron/steel: multi-input machines, smart recipes, box select / copy / paste, floor expansion, first upgrades |
-| **M3** | Magic: Market and gold, byproducts, Void Gate, Mage, Void Cellars |
+| **M2** | First, menus and onboarding: Workshop tabs, red "!" on new unlocks, spotlight tutorials (details below). Then iron/steel: multi-input machines, smart recipes, box select / copy / paste, floor expansion, first upgrades, Spheres |
+| **M3** | Magic: Mana Splicer, Condenser, Belt Splitter, Belt Highway, Market and gold, byproducts, Void Gate, Mage, Void Cellars |
 | **M4** | Gear: Garrison, army stats, villages' factory side, modifiers, Treasury |
 | **Map** | Once designed |
 
@@ -186,13 +186,21 @@ Everything placed on a floor is a **piece**. Pieces are made of behaviours (see 
 - **Red "!" on new unlocks** until the mouse passes over them, like Swimply.
 - **Spotlight tutorials.** At key moments the screen darkens or blurs, sometimes with one part left clear to point at it, and text pops up, sometimes with a picture. Example: placing the first Forge shows a Forge with its output selected and "Click an input/output to change its side". The goal is smooth, clear onboarding. They come after the art milestone so the pictures can use real sprites.
 
+**Spheres, Splicer and Condenser** are not designed for the remake yet. In the original game:
+
+- the **Arcane Shaper** turned steel into empty **Mana Spheres**;
+- the **Mana Splicer** split a magic resource into a useful part and a byproduct;
+- the **Condenser** filled an empty Mana Sphere with the useful part, making Spheres that sold for more.
+
 ## 14. Open questions
 
 - Can Void Cellars be upgraded?
 - How villages are accessed (food?).
 - The third village bonus.
 - Belt stack-size steps and the speed upgrade (to decide with the first upgrades in M2).
-- Which milestone brings the Belt Splitter and Belt Highway. Copper works without them, but M2 probably needs them.
+- What "Spheres" in M2 covers. Likely only the empty Mana Spheres and their Arcane Shaper, since filling them needs M3's Splicer and Condenser.
+- What Spheres are for during M2, since the Market that buys them comes in M3.
+- Whether M2's multi-input layouts work without a Belt Splitter or Belt Highway. Check when designing the iron/steel tier.
 
 ## 15. Parking lot
 
@@ -210,6 +218,7 @@ Ideas for later. Not in scope until moved into a milestone.
 
 Newest first. One line per decision: date, what, why.
 
+- **2027-01-01:** Spheres go in M2. The Belt Splitter, Belt Highway, Mana Splicer and Condenser go in M3. Drew's choice.
 - **2027-01-01:** M1 is done. Workshop tabs, the red "!" on new unlocks and spotlight tutorials moved from the parking lot to the start of M2 *(timing suggested by Claude)*. Why: M2 adds enough pieces to need them, and the art milestone first gives the tutorials real pictures.
 - **2027-01-01:** A new game starts with a gate, a Vault and a belt one tile short of it. Why: the player sees copper come out on the first click, but has to build a belt or move the Vault to progress.
 - **2027-01-01:** The copper tutorial is five numbered quests. “Baby Clicks” only asks for 3 clicks, and “Origin Story” then asks for the belt.
