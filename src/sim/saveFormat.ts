@@ -13,7 +13,7 @@ import { createFloor, MAIN_FLOOR, type Floor, type GameState, type Piece } from 
 export const SAVE_KEY = 'voyd-factori.save';
 
 /** Raise this whenever the shape of GameState changes. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /** `migrations[n]` upgrades a version-n save to n+1. Without one, players are offered a fresh start. */
 export const migrations: Record<number, Migration> = {
@@ -23,6 +23,11 @@ export const migrations: Record<number, Migration> = {
   3: (state) => {
     const { quest, ...rest } = state as { quest: QuestMemory };
     return { ...rest, quest: { ...quest, done: Math.max(0, quest.done - 1) } };
+  },
+  // Version 5 put a clicking quest in front. Games already under way skip it.
+  4: (state) => {
+    const { quest, hand, ...rest } = state as { quest: QuestMemory; hand: HandMemory };
+    return { ...rest, hand: { ...hand, clicks: 0 }, quest: { ...quest, done: quest.done + 1 } };
   },
 };
 
@@ -55,10 +60,11 @@ function parseHand(raw: unknown): HandMemory {
   const what = 'the clicking speed';
   const data = record(raw, what);
   const readyAt = whole(data.readyAt, what);
-  if (data.waiting === null) return { readyAt, waiting: null };
+  const clicks = whole(data.clicks, what);
+  if (data.waiting === null) return { readyAt, waiting: null, clicks };
   const { floor, piece } = record(data.waiting, what);
   if (typeof floor !== 'string' || typeof piece !== 'string') throw damaged(what);
-  return { readyAt, waiting: { floor, piece } };
+  return { readyAt, waiting: { floor, piece }, clicks };
 }
 
 function parseUnlocked(raw: unknown): string[] {

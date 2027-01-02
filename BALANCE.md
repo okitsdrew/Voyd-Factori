@@ -130,7 +130,7 @@ Agreed with Drew on 2027-01-01, then retuned by Drew the same day after playing 
 
 **Buffers** *(Claude's choice)*: a gate holds 5 nuggets. A Forge holds 2 ingots' worth of nuggets and 5 finished ingots. Small, so a change to the factory shows its effect quickly.
 
-**Quests:** deliver 15 nuggets (Apprentice) → place an Apprentice (Forge) → deliver 5 ingots (Copper Gate, Vault) → keep 1 ingot/s going for 60 s (ends the tier).
+**Quests:** click a gate 3 times → deliver 15 nuggets (Apprentice) → place an Apprentice (Forge) → deliver 5 ingots (Copper Gate, Vault) → keep 1 ingot/s going for 60 s (ends the tier).
 
 **How "keep it up" is measured:** each delivered ingot buys 1 second and every second spends one. At most 3 seconds can be saved up, so flushing a full belt doesn't count as a steady factory. If the time runs out, the 60 seconds start again.
 

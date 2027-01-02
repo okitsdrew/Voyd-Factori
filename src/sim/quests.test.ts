@@ -32,16 +32,19 @@ test('a new player can follow the tutorial to the first Apprentice', () => {
     }
     sim.run(seconds(3));
   };
-  clickFor(3);
-  expect(sim.state.delivered).toEqual({}); // the starting belt stops short of the Vault
-  play(sim, place('belt', 3, 2, 1));
-  expect(sim.execute(place('apprentice', 0, 1))).toContain('unlocked');
-  clickFor(11);
+  clickFor(2);
   expect(sim.state.quest.done).toBe(0);
   clickFor(1);
   expect(sim.state.quest.done).toBe(1);
+  expect(sim.state.delivered).toEqual({}); // the starting belt stops short of the Vault
+  play(sim, place('belt', 3, 1, 1));
+  expect(sim.execute(place('apprentice', 0, 2))).toContain('unlocked');
+  clickFor(11);
+  expect(sim.state.quest.done).toBe(1);
+  clickFor(1);
+  expect(sim.state.quest.done).toBe(2);
   expect(sim.state.unlocked).toContain('apprentice');
-  play(sim, place('apprentice', 0, 1));
+  play(sim, place('apprentice', 0, 2));
   sim.run(1);
   expect(sim.state.unlocked).toContain('forge');
 });

@@ -43,13 +43,13 @@ test.each<[string, (state: any) => void]>([
   expect(() => parseGameState(raw)).toThrow(/save/);
 });
 
-test.each([[0, 0], [1, 0], [2, 1], [5, 4]])('a version 3 save on quest %i moves to quest %i', (before, after) => {
+test.each([[0, 1], [1, 1], [2, 2], [5, 5]])('a version 3 save on quest %i moves to quest %i', (before, after) => {
   const old = playedGame();
   old.quest.done = before;
-  expect(parseGameState(migrations[3]!(old)).quest.done).toBe(after);
+  expect(parseGameState(migrations[4]!(migrations[3]!(old))).quest.done).toBe(after);
 });
 
 test('a version 2 save still opens', () => {
   const { hand: _, ...old } = playedGame();
-  expect(parseGameState(migrations[2]!(old)).hand).toEqual({ readyAt: 0, waiting: null });
+  expect(parseGameState(migrations[4]!(migrations[3]!(migrations[2]!(old)))).hand).toEqual({ readyAt: 0, waiting: null, clicks: 0 });
 });

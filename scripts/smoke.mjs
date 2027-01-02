@@ -43,7 +43,7 @@ try {
   };
   /** Clicks the gate once, slowly enough that every click counts. */
   const clickGate = async () => {
-    await clickTile(0, 2);
+    await clickTile(0, 1);
     await page.waitForTimeout(220);
   };
   const drag = async (...tiles) => {
@@ -67,9 +67,9 @@ try {
   step = 'tutorial: paint a belt and click the gate';
   await page.keyboard.press('b');
   await shot('start');
-  await drag([2, 2], [3, 2], [4, 2]);
+  await drag([2, 1], [3, 1], [4, 1]);
   check((await pieceCount()) === 5, 'dragging from the last belt to the Vault should fill the gap');
-  check((await page.locator('#quest h2').textContent()) === '1) Origin Story', 'the first quest should be numbered');
+  check((await page.locator('#quest h2').textContent()) === '1) Baby Clicks', 'the first quest should be numbered');
   for (let i = 0; i < 4; i++) await clickGate();
   await shot('belts');
   await run(4);
@@ -81,23 +81,23 @@ try {
     for (let i = 0; i < left; i++) await clickGate();
     await run(4);
   }
-  check((await page.locator('#quest h2').textContent()).startsWith('2)'), 'the first quest should be done');
+  check((await page.locator('#quest h2').textContent()).startsWith('3)'), 'the first two quests should be done');
   await page.keyboard.press('Escape');
   await build('apprentice').click();
-  await clickTile(0, 1);
-  check((await pieceOn(0, 1))?.kind === 'apprentice', 'the Apprentice should be placed');
+  await clickTile(0, 2);
+  check((await pieceOn(0, 2))?.kind === 'apprentice', 'the Apprentice should be placed');
   check((await game()).bank.nugget === undefined, 'it should cost all 15 nuggets');
   await run(40);
   check((await game()).unlocked.includes('forge'), 'placing it should unlock the Forge');
   await page.keyboard.press('3');
   await clickTile(2, 3);
-  await drag([2, 3], [2, 2]);
-  check((await pieceOn(2, 2)).kind === 'forge' && (await pieceOn(2, 3)).kind === 'belt', 'dropping the Forge on a belt should swap them');
+  await drag([2, 3], [2, 1]);
+  check((await pieceOn(2, 1)).kind === 'forge' && (await pieceOn(2, 3)).kind === 'belt', 'dropping the Forge on a belt should swap them');
   await run(60);
   check((await game()).bank.ingot >= 5, 'ingots should reach the Vault');
-  check((await page.locator('#quest h2').textContent()) === '4) Overtime', 'the last copper quest should be showing');
-  await moveTo(1, 1);
-  await moveTo(2, 2);
+  check((await page.locator('#quest h2').textContent()) === '5) Overtime', 'the last copper quest should be showing');
+  await moveTo(1, 2);
+  await moveTo(2, 1);
   await page.locator('#tooltip').waitFor({ state: 'visible' });
   check((await page.locator('#tooltip').textContent()).includes('Forge'), 'the Forge should have a tooltip');
   await shot('forge');
@@ -117,15 +117,15 @@ try {
   await page.keyboard.press('Escape');
 
   step = 'ports, turning and the pipette';
-  await clickTile(2, 2, 'left', 0.4, 0);
+  await clickTile(2, 1, 'left', 0.4, 0);
   await shot('ports');
-  await clickTile(2, 2, 'left', 0, -0.4);
-  check((await pieceOn(2, 2)).memory.ports.out[0].edge === 0, 'clicking a port and then a side should move it');
+  await clickTile(2, 1, 'left', 0, -0.4);
+  check((await pieceOn(2, 1)).memory.ports.out[0].edge === 0, 'clicking a port and then a side should move it');
   await page.getByRole('button', { name: 'Output right' }).click();
-  check((await pieceOn(2, 2)).memory.ports.out[0].edge === 1, 'the Inspector should move it back');
-  await moveTo(1, 2);
+  check((await pieceOn(2, 1)).memory.ports.out[0].edge === 1, 'the Inspector should move it back');
+  await moveTo(1, 1);
   await page.keyboard.press('r');
-  check((await pieceOn(1, 2)).rotation === 2, 'R should turn the belt under the mouse');
+  check((await pieceOn(1, 1)).rotation === 2, 'R should turn the belt under the mouse');
   await page.keyboard.press('Control+z');
   await page.keyboard.press('q');
   await clickTile(4, 0);
@@ -175,11 +175,11 @@ try {
   await page.keyboard.press('`');
   await press('Copper: 1 ingot/s');
   await press('Load it');
-  for (let i = 0; i < 3; i++) await press('Finish this quest');
+  for (let i = 0; i < 4; i++) await press('Finish this quest');
   await page.keyboard.press('`');
   await run(90);
   await frame();
-  check((await game()).quest.done === 4, 'the layout should finish the last quest');
+  check((await game()).quest.done === 5, 'the layout should finish the last quest');
   await moveTo(4, 1);
   await clickTile(3, 4);
   await shot('goal');

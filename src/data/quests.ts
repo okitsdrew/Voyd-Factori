@@ -1,6 +1,8 @@
 import { copperConfig } from '../config/copper';
 
 export type Goal =
+  /** Click gates by hand this many times, counted since the game began. */
+  | { type: 'click'; count: number }
   /** Deliver this many to a sink, counting everything delivered since the game began. */
   | { type: 'deliver'; item: string; count: number }
   /** Have this many standing on your floors. */
@@ -22,6 +24,13 @@ export const STARTING_PIECES: readonly string[] = ['belt'];
 
 /** Done one at a time, in order. */
 export const QUEST_DEFS: readonly QuestDef[] = [
+  {
+    id: 'babyClicks',
+    title: 'Baby Clicks',
+    text: 'Click the Copper Gate to produce nuggets!',
+    goal: { type: 'click', count: 3 },
+    unlocks: [],
+  },
   {
     id: 'originStory',
     title: 'Origin Story',

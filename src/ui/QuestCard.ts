@@ -37,6 +37,8 @@ export class QuestCard {
 
 function goalText(goal: Goal, now: number, needed: number): string {
   switch (goal.type) {
+    case 'click':
+      return `${now} / ${needed} clicks`;
     case 'deliver':
       return `${now} / ${needed} ${items.get(goal.item).plural} delivered`;
     case 'build':

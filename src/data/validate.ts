@@ -80,7 +80,7 @@ export function findDataProblems({ items, recipes, pieces, quests, startingPiece
   for (const { id, goal, unlocks } of quests) {
     const where = `Quest "${id}"`;
     if (goal.type === 'build') need(pieces, 'piece', goal.kind, where);
-    else need(items, 'item', goal.item, where);
+    else if (goal.type !== 'click') need(items, 'item', goal.item, where);
     for (const kind of unlocks) need(pieces, 'piece', kind, where);
   }
   if (new Set(quests.map(({ id }) => id)).size !== quests.length) problems.push('Two quests have the same id.');
