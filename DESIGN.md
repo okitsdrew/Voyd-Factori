@@ -194,6 +194,7 @@ Ideas for later. Not in scope until moved into a milestone.
 
 - Workshop split into tabs, like Swimply's menu (Drew). Suggested for the start of M2, when there are enough pieces to fill them.
 - Newly unlocked things are highlighted with a red "!" until the mouse passes over them, like Swimply (Drew). Suggested for the start of M2.
+- Spotlight tutorials (Drew): at key moments the screen darkens or blurs, sometimes with one part left clear to point at it, and text pops up, sometimes with a picture. Example: placing the first Forge shows a Forge with its output selected and "Click an input/output to change its side". Goal: smooth, clear onboarding. Suggested for the start of M2 with the other UI work, after the art milestone, so the pictures can use real sprites.
 - Longer belt bridges/tunnels (a pair of tiles that skips several).
 - Blueprint library (named saved layouts).
 - Touch and full controller support (the input layer is ready for it).

@@ -51,7 +51,7 @@ During development, a save-version bump offers a fresh start with the old save b
 
 ## Status
 
-- **Current milestone:** M1 (copper tier). Merged and live, with Drew's last changes to the opening and tutorial on top. Next is the art milestone, then M2 (iron/steel).
+- **Current milestone:** the art milestone, not started yet. M0 (setup) and M1 (copper tier) are done and live. After art comes M2 (iron/steel).
 - **Repo:** [okitsdrew/Voyd-Factori](https://github.com/okitsdrew/Voyd-Factori). **Public on purpose:** GitHub Pages needs a public repo on a free account. Never commit secrets.
 - **The original artifact** is at `reference/voyd-factori-v1792547288-7233.html`.
 - **Commands:** `npm run dev` (play), `npm run check` (layers, types, tests), `npm run smoke` (build and play it in a real browser). `npm install` also turns on the pre-commit hook.
