@@ -133,9 +133,9 @@ Everything placed on a floor is a **piece**. Pieces are made of behaviours (see 
 ## 9. Progression and quests
 
 - **One quest system in data** runs the tutorial and every later goal.
-  - **Goal types:** deliver X to a sink, sustain Y/s (measured the steady way, as in §10), build Z, or own an upgrade.
+  - **Goal types:** click gates X times, deliver X to a sink, sustain Y/s (measured the steady way, as in §10), build Z, or own an upgrade.
   - **Rewards:** unlocks, items or gold.
-- **The new tutorial** starts with a gate, a belt and a Vault.
+- **The new tutorial** starts with a gate, a Vault and a belt that stops one tile short of it. Quests are numbered: 1) Baby Clicks, 2) Origin Story, 3) “Hired” Labor, 4) Kindle the Flame, 5) Overtime.
 - **Tiers:** content is rebuilt **one tier at a time** (copper → iron/steel → magic → gear). Each tier is designed here, balanced with the calculator and playtested before the next.
 - **Unlocks can come from any source:** quest, tier, village, or later "conquered X".
 
@@ -194,6 +194,7 @@ Ideas for later. Not in scope until moved into a milestone.
 
 - Workshop split into tabs, like Swimply's menu (Drew). Suggested for the start of M2, when there are enough pieces to fill them.
 - Newly unlocked things are highlighted with a red "!" until the mouse passes over them, like Swimply (Drew). Suggested for the start of M2.
+- Spotlight tutorials (Drew): at key moments the screen darkens or blurs, sometimes with one part left clear to point at it, and text pops up, sometimes with a picture. Example: placing the first Forge shows a Forge with its output selected and "Click an input/output to change its side". Goal: smooth, clear onboarding. Suggested for the start of M2 with the other UI work, after the art milestone, so the pictures can use real sprites.
 - Longer belt bridges/tunnels (a pair of tiles that skips several).
 - Blueprint library (named saved layouts).
 - Touch and full controller support (the input layer is ready for it).
@@ -206,11 +207,12 @@ Ideas for later. Not in scope until moved into a milestone.
 
 Newest first. One line per decision: date, what, why.
 
+- **2027-01-01:** A new game starts with a gate, a Vault and a belt one tile short of it. Why: the player sees copper come out on the first click, but has to build a belt or move the Vault to progress.
+- **2027-01-01:** The copper tutorial is five numbered quests. “Baby Clicks” only asks for 3 clicks, and “Origin Story” then asks for the belt.
 - **2027-01-01:** Copper is a quick intro, so the last quest stays at 1 ingot/s. Pacing targets are a loose baseline, never a minimum. Why: Drew doesn't want to waste the player's time.
 - **2027-01-01:** Drew's first tuning pass: 4 nuggets per ingot instead of 5, and Apprentices, Forges and Copper Gates start at 5 ingots. New floor, belt and port colours. Replaces those copper numbers below.
 - **2027-01-01:** Hand-clicking is capped at 5 clicks per second. Why: Drew asked for it after the first playtest.
 - **2027-01-01:** Copper tier numbers agreed (see `BALANCE.md` Tier 1): belts 8 items/s, Apprentices 1 click/s per touching gate, Forges 5 nuggets → 1 ingot in 2 s, prices ×1.5 per copy, 5×5 floor. Why: they divide evenly, and a small floor makes space the puzzle from the start.
-- **2027-01-01:** A new game starts with a gate and a Vault already placed *(Claude's choice)*. Why: the first thing to learn is the belt between them.
 - **2027-01-01:** The hotbar is the numbered Workshop list, not a separate bar *(Claude's choice)*. Why: with five pieces a second list would only repeat the first.
 - **2027-01-01:** A full machine or belt that is connected shows no warning mark *(Claude's choice)*. Why: making more than the line can use is normal. Warnings are for things the player has to fix.
 - **2027-01-01:** M0 ships a Test Block and a Test Slab instead of real machines *(Claude's choice)*. Why: the copper tier is designed in M1, and placing, undo and saving needed something to work on. M1 removes them.

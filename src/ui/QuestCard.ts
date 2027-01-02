@@ -26,7 +26,7 @@ export class QuestCard {
       return;
     }
     const { now, needed } = questProgress(state, quest.goal);
-    setText(this.title, quest.title);
+    setText(this.title, `${state.quest.done + 1}) ${quest.title}`);
     setText(this.text, quest.text);
     this.bar.value = now / needed;
     const { goal } = quest;
@@ -37,6 +37,8 @@ export class QuestCard {
 
 function goalText(goal: Goal, now: number, needed: number): string {
   switch (goal.type) {
+    case 'click':
+      return `${now} / ${needed} clicks`;
     case 'deliver':
       return `${now} / ${needed} ${items.get(goal.item).plural} delivered`;
     case 'build':

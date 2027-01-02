@@ -12,11 +12,11 @@ import { helpedBy } from '../sim/behaviours/helper';
 import { portPlace, type PortRef, type PortsMemory } from '../sim/behaviours/ports';
 import { createMemory } from '../sim/behaviours';
 import { beltCapacity } from '../sim/calc';
-import { beltProgress, cargoPositions, feederOn, slideProgress } from '../sim/flow';
+import { beltProgress, cargoPositions, feederOn, openOutputs, slideProgress, targetOf } from '../sim/flow';
 import type { Floor, Piece } from '../sim/state';
 import { statusOf } from '../sim/status';
 import { secondsToTicks } from '../sim/time';
-import { Pen } from './Pen';
+import { colour, Pen } from './Pen';
 import { LOOKS } from './placeholders';
 
 /** What the player is doing with the mouse, drawn on top of the factory. */
@@ -68,21 +68,24 @@ export class FloorView {
     const g = this.graphics.clear();
     const pen = (x: number, y: number, turn: Direction = 0, alpha = 1) => new Pen(g, left + x * tile, top + y * tile, tile, turn, alpha);
 
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) pen(x, y).rect(0, 0, 1, 1, viewConfig.gridColor).rect(0.01, 0.01, 0.98, 0.98, viewConfig.floorColor);
-    }
+    g.fillStyle(colour(viewConfig.floorColor)).fillRect(left, top, w * tile, h * tile);
+    this.drawGrid(floor, left, top, tile);
     const all = Object.values(floor.pieces);
     const fade = (piece: Piece) => (overlay.lifted.includes(piece.id) ? 0.3 : 1);
-    // All belts first, then what's on them, so an item crossing between two tiles is never cut in half.
+    // In layers, so an arrow or item crossing between two tiles is never cut in half by the next belt.
     const belts = all.filter((piece) => piece.memory.belt);
-    for (const belt of belts) this.drawBelt(floor, belt, pen(belt.x, belt.y, belt.rotation, fade(belt)), frame);
+    for (const belt of belts) this.drawBeltBase(floor, belt, pen(belt.x, belt.y, belt.rotation, fade(belt)));
+    for (const belt of belts) this.drawArrows(floor, belt, pen(belt.x, belt.y, belt.rotation, fade(belt)), frame);
     for (const belt of belts) this.drawCargo(floor, belt, pen(belt.x, belt.y, belt.rotation, fade(belt)), frame);
     for (const piece of all) if (!piece.memory.belt) this.drawMachine(floor, piece, (x, y, turn) => pen(x, y, turn, fade(piece)), frame);
 
     for (const ghost of overlay.ghosts) {
       const piece: Piece = { ...ghost, id: '', memory: createMemory(ghost.kind) };
-      if (piece.memory.belt) this.drawBelt(null, piece, pen(piece.x, piece.y, piece.rotation, 0.6), frame);
-      else this.drawMachine(null, piece, (x, y, turn) => pen(x, y, turn, 0.6), frame);
+      if (piece.memory.belt) {
+        const ghostPen = pen(piece.x, piece.y, piece.rotation, 0.6);
+        this.drawBeltBase(null, piece, ghostPen);
+        this.drawArrows(null, piece, ghostPen, frame);
+      } else this.drawMachine(null, piece, (x, y, turn) => pen(x, y, turn, 0.6), frame);
       for (const { x, y } of coveredTiles(ghost)) {
         const color = ghost.ok ? viewConfig.goodColor : viewConfig.badColor;
         pen(x, y).rect(0, 0, 1, 1, color, 0.2).outline(color);
@@ -100,19 +103,46 @@ export class FloorView {
     }
   }
 
-  private drawBelt(floor: Floor | null, belt: Piece, pen: Pen, frame: FrameInfo): void {
-    const fed = ([2, 1, 3] as const).filter((side) => floor && feederOn(floor, belt, side));
-    const sides = fed.length > 0 ? fed : [2 as const];
-    const arm = (side: Direction) => pen.turned(turned(belt.rotation, side)).rect(0.14, 0, 0.72, 0.86, viewConfig.beltColor);
-    for (const side of [0 as const, ...sides]) arm(side);
+  /** The lines between tiles, except where a belt leads from one tile to the next. */
+  private drawGrid(floor: Floor, left: number, top: number, tile: number): void {
+    const { w, h } = floor.size;
+    const crossed = new Set<string>();
+    for (const belt of Object.values(floor.pieces)) {
+      if (!belt.memory.belt) continue;
+      for (const side of ([1, 2, 3] as const).filter((side) => feederOn(floor, belt, side))) {
+        crossed.add(lineBeside(belt, turned(belt.rotation, side)));
+      }
+      const front = openOutputs(belt)[0]!;
+      if (targetOf(floor, front)) crossed.add(lineBeside(belt, front.direction));
+    }
+    // Whole pixels, so every line looks equally thick.
+    const thick = Math.max(1, Math.round(tile * 0.02));
+    const half = Math.floor(thick / 2);
+    const g = this.graphics.fillStyle(colour(viewConfig.gridColor));
+    for (let y = 0; y <= h; y++) {
+      for (let x = 0; x <= w; x++) {
+        const [px, py] = [left + x * tile - half, top + y * tile - half];
+        if (x < w && !crossed.has(`across ${x},${y}`)) g.fillRect(px, py, tile + thick, thick);
+        if (y < h && !crossed.has(`down ${x},${y}`)) g.fillRect(px, py, thick, tile + thick);
+      }
+    }
+  }
 
+  private drawBeltBase(floor: Floor | null, belt: Piece, pen: Pen): void {
+    for (const side of [0 as const, ...waysIn(floor, belt)]) {
+      pen.turned(turned(belt.rotation, side)).rect(0.14, 0, 0.72, 0.86, viewConfig.beltColor);
+    }
+  }
+
+  private drawArrows(floor: Floor | null, belt: Piece, pen: Pen, frame: FrameInfo): void {
+    const mainSide = waysIn(floor, belt)[0]!;
     const memory = belt.memory.belt as BeltMemory;
     const stuck = memory.slots.every((stack) => stack && !stack.moved);
     const rolling = stuck ? 0 : (beltProgress(frame.tick + frame.betweenTicks) / memory.slots.length) % 1;
     const saturated = frame.beltRate(belt.id) >= beltCapacity() * SATURATED;
     for (const offset of [0, 0.5]) {
       const along = (rolling + offset) % 1;
-      const { x, y, facing } = alongBelt(sides[0]!, along);
+      const { x, y, facing } = alongBelt(mainSide, along);
       drawChevron(pen.turned(turned(belt.rotation, facing)), facing, x, y, saturated ? viewConfig.hoverColor : viewConfig.beltMarkColor);
     }
   }
@@ -178,6 +208,18 @@ export class FloorView {
       tile,
     };
   }
+}
+
+/** The sides a belt is fed from, or straight from behind when nothing feeds it. */
+function waysIn(floor: Floor | null, belt: Piece): Direction[] {
+  const fed = ([2, 1, 3] as const).filter((side) => floor && feederOn(floor, belt, side));
+  return fed.length > 0 ? fed : [2];
+}
+
+/** The name of the grid line on one side of a tile, as `drawGrid` counts them. */
+function lineBeside({ x, y }: Point, side: Direction): string {
+  if (side % 2 === 0) return `across ${x},${side === 2 ? y + 1 : y}`;
+  return `down ${side === 1 ? x + 1 : x},${y}`;
 }
 
 /** A point on a belt that points up: in from one side, to the middle, and out at the top. */

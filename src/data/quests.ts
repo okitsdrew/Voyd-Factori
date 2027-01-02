@@ -1,6 +1,8 @@
 import { copperConfig } from '../config/copper';
 
 export type Goal =
+  /** Click gates by hand this many times, counted since the game began. */
+  | { type: 'click'; count: number }
   /** Deliver this many to a sink, counting everything delivered since the game began. */
   | { type: 'deliver'; item: string; count: number }
   /** Have this many standing on your floors. */
@@ -23,39 +25,39 @@ export const STARTING_PIECES: readonly string[] = ['belt'];
 /** Done one at a time, in order. */
 export const QUEST_DEFS: readonly QuestDef[] = [
   {
-    id: 'catchARide',
-    title: 'Catch a ride',
-    text: 'Nothing counts until it’s in the Vault. Press B, drag a belt from the Copper Gate to the Vault, then click the gate.',
-    goal: { type: 'deliver', item: 'nugget', count: 3 },
+    id: 'babyClicks',
+    title: 'Baby Clicks',
+    text: 'Click the Copper Gate to produce nuggets!',
+    goal: { type: 'click', count: 3 },
     unlocks: [],
   },
   {
-    id: 'babyClicks',
-    title: 'Baby clicks',
-    text: 'Keep clicking. You need enough nuggets to pay someone else to do it.',
+    id: 'originStory',
+    title: 'Origin Story',
+    text: 'Build a belt (B) to deliver the nuggets to the Vault.',
     get goal(): Goal {
       return { type: 'deliver', item: 'nugget', count: Math.round(copperConfig.firstApprenticeNuggets) };
     },
     unlocks: ['apprentice'],
   },
   {
-    id: 'scratchMyBack',
-    title: 'Scratch my back',
-    text: 'Place an Apprentice right beside the gate. It clicks every gate that touches its sides.',
+    id: 'hiredLabor',
+    title: '“Hired” Labor',
+    text: 'Place an Apprentice beside the gate for some sweet automation.',
     goal: { type: 'build', kind: 'apprentice', count: 1 },
     unlocks: ['forge'],
   },
   {
     id: 'kindleTheFlame',
-    title: 'Kindle the flame',
-    text: 'Save up for a Forge and drop it onto the belt line: nuggets in one side, ingots out the other. From here on, ingots pay for everything.',
+    title: 'Kindle the Flame',
+    text: 'Buy a Forge to turn those nuggets into ingots.',
     goal: { type: 'deliver', item: 'ingot', count: 5 },
     unlocks: ['copperGate', 'vault'],
   },
   {
-    id: 'steadyHands',
-    title: 'Steady hands',
-    text: 'Grow the factory until ingots keep flowing into the Vault. Every side where an Apprentice touches a gate adds to the flow, so pack them tight.',
+    id: 'overtime',
+    title: 'Overtime',
+    text: 'Grow the factory and maintain constant production to impress the shareholders.',
     get goal(): Goal {
       return { type: 'sustain', item: 'ingot', perSecond: copperConfig.goalIngotsPerSecond, seconds: copperConfig.goalSeconds };
     },

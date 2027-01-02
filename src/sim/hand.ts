@@ -11,10 +11,12 @@ export interface HandMemory {
   readyAt: number;
   /** A click that came too early. It lands as soon as the hand is ready, so clicking faster is never slower. */
   waiting: { floor: string; piece: string } | null;
+  /** Clicks that made something, ever. */
+  clicks: number;
 }
 
 export function newHandMemory(): HandMemory {
-  return { readyAt: 0, waiting: null };
+  return { readyAt: 0, waiting: null, clicks: 0 };
 }
 
 /** Works a gate now, or as soon as the hand is ready. Returns false if the gate is full. */
@@ -25,6 +27,7 @@ export function clickByHand(state: GameState, floor: string, piece: Piece, event
     return true;
   }
   if (!work(piece, events)) return false;
+  hand.clicks += 1;
   hand.readyAt = state.tick + secondsToTicks(1 / handConfig.maxClicksPerSecond);
   return true;
 }

@@ -75,13 +75,18 @@ export function addPiece(state: GameState, floor: Floor, kind: string, x: number
   return piece;
 }
 
-/** What a new player sees: a gate on the left and a Vault on the right, with room for a belt between. */
+/**
+ * What a new player sees: a gate on the left, a Vault on the right, and a belt that stops one tile
+ * short. Clicking shows copper coming out, and the gap is the first thing to fix.
+ */
 export function newGame(): GameState {
   const state = emptyGame();
   const floor = state.floors[MAIN_FLOOR]!;
-  const middle = Math.floor((floor.size.h - 1) / 2);
-  addPiece(state, floor, 'copperGate', 0, middle, 0);
+  // One row above the middle, which leaves more room to build below.
+  const row = Math.max(0, Math.floor((floor.size.h - 1) / 2) - 1);
+  addPiece(state, floor, 'copperGate', 0, row, 0);
+  for (let x = 1; x < floor.size.w - 2; x++) addPiece(state, floor, 'belt', x, row, 1);
   // A tweaked one-tile floor only has room for the gate.
-  if (floor.size.w > 1) addPiece(state, floor, 'vault', floor.size.w - 1, middle, 0);
+  if (floor.size.w > 1) addPiece(state, floor, 'vault', floor.size.w - 1, row, 0);
   return state;
 }

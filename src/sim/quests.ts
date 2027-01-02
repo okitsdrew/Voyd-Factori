@@ -47,6 +47,8 @@ export function finishQuest(state: GameState, events: EventBus<SimEvents>): void
 /** How far along a goal is. `needed` is in the goal's own unit: items, pieces or seconds. */
 export function questProgress(state: GameState, goal: Goal): { now: number; needed: number } {
   switch (goal.type) {
+    case 'click':
+      return { now: Math.min(goal.count, state.hand.clicks), needed: goal.count };
     case 'deliver':
       return { now: Math.min(goal.count, state.delivered[goal.item] ?? 0), needed: goal.count };
     case 'build': {
