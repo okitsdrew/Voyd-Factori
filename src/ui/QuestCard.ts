@@ -26,7 +26,7 @@ export class QuestCard {
       return;
     }
     const { now, needed } = questProgress(state, quest.goal);
-    setText(this.title, quest.title);
+    setText(this.title, `${state.quest.done + 1}) ${quest.title}`);
     setText(this.text, quest.text);
     this.bar.value = now / needed;
     const { goal } = quest;

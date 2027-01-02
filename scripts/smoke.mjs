@@ -62,17 +62,18 @@ try {
   step = 'boot';
   await page.goto(url);
   await ready();
-  check((await pieceCount()) === 2, 'a new game should start with a gate and a Vault');
+  check((await pieceCount()) === 4, 'a new game should start with a gate, two belts and a Vault');
 
   step = 'tutorial: paint a belt and click the gate';
   await page.keyboard.press('b');
-  await drag([0, 2], [2, 2], [4, 2]);
-  check((await pieceCount()) === 5, 'dragging from the gate to the Vault should lay three belts');
-  for (let i = 0; i < 3; i++) await clickGate();
+  await shot('start');
+  await drag([2, 2], [3, 2], [4, 2]);
+  check((await pieceCount()) === 5, 'dragging from the last belt to the Vault should fill the gap');
+  check((await page.locator('#quest h2').textContent()) === '1) Origin Story', 'the first quest should be numbered');
+  for (let i = 0; i < 4; i++) await clickGate();
   await shot('belts');
   await run(4);
-  check((await game()).bank.nugget === 4, 'pressing on the gate to draw and then three clicks should bank four nuggets');
-  check((await page.locator('#quest h2').textContent()) === 'Baby clicks', 'the first quest should be done');
+  check((await game()).bank.nugget === 4, 'four clicks should bank four nuggets');
 
   step = 'tutorial: buy an Apprentice and a Forge';
   for (let round = 0; round < 3; round++) {
@@ -80,6 +81,7 @@ try {
     for (let i = 0; i < left; i++) await clickGate();
     await run(4);
   }
+  check((await page.locator('#quest h2').textContent()).startsWith('2)'), 'the first quest should be done');
   await page.keyboard.press('Escape');
   await build('apprentice').click();
   await clickTile(0, 1);
@@ -93,7 +95,7 @@ try {
   check((await pieceOn(2, 2)).kind === 'forge' && (await pieceOn(2, 3)).kind === 'belt', 'dropping the Forge on a belt should swap them');
   await run(60);
   check((await game()).bank.ingot >= 5, 'ingots should reach the Vault');
-  check((await page.locator('#quest h2').textContent()) === 'Steady hands', 'the last copper quest should be showing');
+  check((await page.locator('#quest h2').textContent()) === '4) Overtime', 'the last copper quest should be showing');
   await moveTo(1, 1);
   await moveTo(2, 2);
   await page.locator('#tooltip').waitFor({ state: 'visible' });
@@ -173,11 +175,11 @@ try {
   await page.keyboard.press('`');
   await press('Copper: 1 ingot/s');
   await press('Load it');
-  for (let i = 0; i < 4; i++) await press('Finish this quest');
+  for (let i = 0; i < 3; i++) await press('Finish this quest');
   await page.keyboard.press('`');
   await run(90);
   await frame();
-  check((await game()).quest.done === 5, 'the layout should finish the last quest');
+  check((await game()).quest.done === 4, 'the layout should finish the last quest');
   await moveTo(4, 1);
   await clickTile(3, 4);
   await shot('goal');
@@ -204,7 +206,7 @@ try {
   await page.getByRole('button', { name: 'Download old save' }).waitFor();
   check((await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY)) === old, 'the old save must stay until you choose');
   await press('Start fresh');
-  check((await pieceCount()) === 2, 'a fresh start should be a new game');
+  check((await pieceCount()) === 4, 'a fresh start should be a new game');
   check((await page.evaluate((key) => localStorage.getItem(`${key}.backup`), SAVE_KEY)) === old, 'the backup should be kept');
   await page.reload();
   await ready();

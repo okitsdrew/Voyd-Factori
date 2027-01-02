@@ -13,12 +13,17 @@ import { createFloor, MAIN_FLOOR, type Floor, type GameState, type Piece } from 
 export const SAVE_KEY = 'voyd-factori.save';
 
 /** Raise this whenever the shape of GameState changes. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** `migrations[n]` upgrades a version-n save to n+1. Without one, players are offered a fresh start. */
 export const migrations: Record<number, Migration> = {
   // Version 3 added the top clicking speed.
   2: (state) => ({ ...(state as object), hand: newHandMemory() }),
+  // Version 4 made the first two quests into one, so everyone past the first moves down a place.
+  3: (state) => {
+    const { quest, ...rest } = state as { quest: QuestMemory };
+    return { ...rest, quest: { ...quest, done: Math.max(0, quest.done - 1) } };
+  },
 };
 
 /** Rebuilds a game from loaded data, checking every part. Throws in plain words if it's damaged. */
